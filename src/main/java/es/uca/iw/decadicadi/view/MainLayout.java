@@ -45,7 +45,8 @@ public class MainLayout extends AppLayout {
         if (sesion.isAuthenticated()) {
             header.add(new Button("Cerrar sesión", event -> sesion.logout()));
         } else {
-            header.add(new Anchor("login", "Iniciar sesión"));
+            header.add(new Anchor("registro", "Registrarse"),
+                    new Anchor("login", "Iniciar sesión"));
         }
         header.expand(subtitle);
 
@@ -77,6 +78,11 @@ public class MainLayout extends AppLayout {
         navigation.addItem(
                 new SideNavItem("Resultados", "resultados")
         );
+
+        // Ocultar el enlace es comodidad: el acceso lo protege @RolesAllowed
+        if (sesion.hasRole("ADMINISTRADOR")) {
+            navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
+        }
 
         addToDrawer(navigation);
     }

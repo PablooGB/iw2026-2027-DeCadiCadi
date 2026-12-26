@@ -65,6 +65,20 @@ public class Usuario {
         roles.remove(rol);
     }
 
+    public void cambiarDatos(String nombre, String email) {
+        this.nombre = nombre;
+        this.email = email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public void cambiarPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void reemplazarRoles(Set<Rol> nuevos) {
+        roles.clear();
+        roles.addAll(nuevos);
+    }
+
     public void activar() {
         activo = true;
     }

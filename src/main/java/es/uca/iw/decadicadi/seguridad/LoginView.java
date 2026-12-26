@@ -1,5 +1,6 @@
 package es.uca.iw.decadicadi.seguridad;
 
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.login.LoginForm;
 import com.vaadin.flow.component.login.LoginI18n;
@@ -18,7 +19,9 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private final LoginForm formulario = new LoginForm();
 
     public LoginView() {
-        LoginI18n textos = LoginI18n.createDefault();
+        LoginI18n textos = new LoginI18n();
+        textos.setForm(new LoginI18n.Form());
+        textos.setErrorMessage(new LoginI18n.ErrorMessage());
         textos.getForm().setTitle("Iniciar sesión");
         textos.getForm().setUsername("Correo electrónico");
         textos.getForm().setPassword("Contraseña");
@@ -33,7 +36,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         setSizeFull();
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
-        add(new H1("DeCadiCadi"), formulario);
+        add(new H1("DeCadiCadi"), formulario, new Anchor("registro", "Crear una cuenta"));
     }
 
     @Override

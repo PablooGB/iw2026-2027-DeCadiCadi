@@ -723,6 +723,13 @@ Se acuerda que toda composición y toda publicación deben disponer de al menos 
 
 Las versiones posteriores se crearán como nuevos registros, sin sobrescribir las anteriores.
 
+
+## 18. Autoría de las agrupaciones
+
+Se confirma que una persona autora se registra una sola vez por agrupación, aunque sea autora tanto de la letra como de la música. Se mantiene la restricción `UNIQUE(id_persona, id_agrupacion)` en `AUTORIA` y el atributo `tipo_autoria` admitirá los valores `LETRA`, `MUSICA` y `AMBAS`.
+
+El máximo de dos personas autoras se cuenta por personas distintas, no por funciones de autoría. Una persona autora no necesita estar registrada como participante o componente de la agrupación; por tanto, `AUTORIA` no tendrá una FK hacia `PARTICIPACION`.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

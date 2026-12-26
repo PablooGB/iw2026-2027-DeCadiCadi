@@ -712,6 +712,17 @@ Se acuerda mantener diferenciados los campos `letra` y `contenido` de `VERSION_C
 
 Ambos campos continúan siendo opcionales para admitir los distintos tipos de composiciones y materiales que puedan registrarse. La aplicación deberá definir qué información es necesaria según el tipo de composición.
 
+
+## 17. Creación obligatoria de la primera versión
+
+Se acuerda que toda composición y toda publicación deben disponer de al menos una versión. Para garantizarlo desde la lógica de negocio:
+
+- Al crear una `COMPOSICION`, la aplicación creará automáticamente su primera `VERSION_COMPOSICION`.
+- Al crear una `PUBLICACION`, la aplicación creará automáticamente su primera `VERSION_PUBLICACION`.
+- La creación del elemento principal y de su primera versión se realizará dentro de una misma transacción, de modo que no quede registrado el elemento sin su versión inicial si alguna operación falla.
+
+Las versiones posteriores se crearán como nuevos registros, sin sobrescribir las anteriores.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

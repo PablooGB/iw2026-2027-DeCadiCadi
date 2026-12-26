@@ -895,6 +895,17 @@ Se acuerda validar que la fecha de cada `SESION` esté dentro del periodo defini
 
 La validación se realizará al crear o modificar sesiones y también al modificar las fechas de una fase, para evitar que un cambio posterior deje sesiones fuera del periodo permitido.
 
+
+## 35. Auditoría: estado de continuidad histórica
+
+Se acuerda añadir `estado VARCHAR(20) NOT NULL` a `CONTINUIDAD_HISTORICA`, con los siguientes valores:
+
+- `PENDIENTE`: relación propuesta, pendiente de validación administrativa.
+- `VALIDADA`: relación aprobada por un administrador.
+- `RECHAZADA`: relación descartada.
+
+Cuando el estado sea `VALIDADA`, `id_usuario_validador` y `fecha_validacion` deberán estar informados. Para los estados `PENDIENTE` y `RECHAZADA`, no se exigirá que esos campos estén informados. La aplicación controlará la transición de estados y registrará el administrador y la fecha al validar la relación.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

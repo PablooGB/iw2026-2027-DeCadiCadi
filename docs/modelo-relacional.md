@@ -632,4 +632,3 @@ Estas cuestiones no deben resolverse silenciosamente: requieren acuerdo del equi
 - [ ] Cierre del Issue #30.
 - [ ] Diseño físico y posterior implementación de la base de datos.
 
-**No se deben crear todavía entidades JPA, repositorios ni migraciones a partir de este borrador.** Primero debe revisarse y aprobarse el modelo relacional completo.

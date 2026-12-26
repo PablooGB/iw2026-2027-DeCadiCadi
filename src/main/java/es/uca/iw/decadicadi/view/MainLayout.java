@@ -83,6 +83,7 @@ public class MainLayout extends AppLayout {
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
             navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
+            navigation.addItem(new SideNavItem("Fases y sesiones", "fases"));
         }
 
         addToDrawer(navigation);

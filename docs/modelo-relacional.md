@@ -741,6 +741,13 @@ Se confirma que `es_portavoz` se mantiene como atributo de `DETALLE_PARTICIPACIO
 
 La aplicación deberá validar estas condiciones al crear o modificar detalles de participación. En el diseño físico podrán añadirse restricciones condicionales o índices únicos parciales si el SGBD los admite.
 
+
+## 20. Inscripción única por agrupación
+
+Se confirma que cada agrupación tendrá como máximo una inscripción, manteniendo `UNIQUE(id_agrupacion)` en `INSCRIPCION`. Si la inscripción es rechazada, la agrupación podrá corregirla y reenviarla actualizando el mismo registro, sin crear una inscripción nueva.
+
+Cada cambio relevante —incluidas correcciones, reenvíos y cambios de estado— deberá generar un registro en `HISTORIAL_INSCRIPCION`, conservando los datos anteriores y nuevos cuando corresponda.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

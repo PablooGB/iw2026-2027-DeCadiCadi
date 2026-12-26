@@ -85,6 +85,7 @@ public class MainLayout extends AppLayout {
             navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
             navigation.addItem(new SideNavItem("Fases y sesiones", "fases"));
             navigation.addItem(new SideNavItem("Modalidades y reglas", "modalidades"));
+            navigation.addItem(new SideNavItem("Parámetros de clasificación", "parametros"));
         }
 
         addToDrawer(navigation);

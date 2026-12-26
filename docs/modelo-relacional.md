@@ -917,6 +917,17 @@ Se acuerda aplicar a `CABEZA_SERIE` la siguiente regla de coherencia:
 
 La aplicación controlará los permisos y las transiciones de estado, y registrará el usuario y la fecha al validar la cabeza de serie.
 
+
+## 37. Auditoría: coherencia del estado de las inscripciones
+
+Se acuerda establecer las siguientes reglas para `INSCRIPCION`:
+
+- `PENDIENTE`: `fecha_validacion` y `motivo_rechazo` deben ser NULL.
+- `ACEPTADA`: `fecha_validacion` debe estar informada y `motivo_rechazo` debe ser NULL.
+- `RECHAZADA`: `fecha_validacion` y `motivo_rechazo` deben estar informados.
+
+La aplicación validará estas condiciones al crear o cambiar el estado de una inscripción. La fecha de validación corresponderá a la decisión de aceptación o rechazo.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -906,6 +906,17 @@ Se acuerda añadir `estado VARCHAR(20) NOT NULL` a `CONTINUIDAD_HISTORICA`, con 
 
 Cuando el estado sea `VALIDADA`, `id_usuario_validador` y `fecha_validacion` deberán estar informados. Para los estados `PENDIENTE` y `RECHAZADA`, no se exigirá que esos campos estén informados. La aplicación controlará la transición de estados y registrará el administrador y la fecha al validar la relación.
 
+
+## 36. Auditoría: validación administrativa de cabezas de serie
+
+Se acuerda aplicar a `CABEZA_SERIE` la siguiente regla de coherencia:
+
+- Si `estado = 'VALIDADA'`, `id_usuario_validador` y `fecha_validacion` serán obligatorios.
+- Si `estado = 'PENDIENTE'` o `estado = 'RECHAZADA'`, esos campos no serán obligatorios.
+- La validación y el rechazo solo podrán ser realizados por un usuario con permisos de administrador.
+
+La aplicación controlará los permisos y las transiciones de estado, y registrará el usuario y la fecha al validar la cabeza de serie.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

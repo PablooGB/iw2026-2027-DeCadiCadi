@@ -685,6 +685,13 @@ Se confirma que las cabezas de serie solo existen en la fase de preliminares. Se
 
 La aplicación deberá impedir crear o validar una cabeza de serie para cualquier otra fase. La identificación de la fase de preliminares debe basarse en la configuración de fases de la edición y no únicamente en una comparación textual no controlada del nombre.
 
+
+## 14. Empates en las clasificaciones
+
+Se acuerda permitir empates en las posiciones de `CLASIFICACION`. Por tanto, no se establecerá una restricción `UNIQUE(id_fase, posicion)`: varias agrupaciones podrán compartir posición dentro de una misma fase cuando las reglas de puntuación y desempate así lo determinen.
+
+Se mantiene `UNIQUE(id_fase, id_agrupacion)` para impedir más de una clasificación de la misma agrupación en una fase. Los criterios de desempate se aplicarán conforme a las bases correspondientes y deberán validarse para cada edición.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

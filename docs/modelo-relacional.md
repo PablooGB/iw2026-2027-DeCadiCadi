@@ -874,6 +874,16 @@ Reglas:
 
 La aplicación deberá controlar la transición de estados y el plazo de modificación, impidiendo cambios una vez vencido. La fecha de envío se establecerá en el momento de la transición a `ENVIADA`.
 
+
+## 33. Auditoría: representación de parámetros booleanos
+
+Se acuerda mantener `valor DECIMAL(10,2)` en `PARAMETRO_CLASIFICACION` para todos los tipos de valor. Cuando `tipo_valor = 'BOOLEANO'`, se utilizará la siguiente codificación:
+
+- `0`: falso.
+- `1`: verdadero.
+
+La validación de los datos deberá exigir que, para parámetros de tipo `BOOLEANO`, el valor sea exclusivamente 0 o 1. Para los demás tipos se aplicarán las validaciones correspondientes a su naturaleza.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -702,6 +702,16 @@ Se acuerda mantener el atributo `estado` tanto en `PUBLICACION` como en `VERSION
 
 La aplicación deberá mantener la coherencia entre ambos estados y determinar qué versión aprobada se muestra públicamente. Las versiones anteriores se conservan para mantener la trazabilidad.
 
+
+## 16. Separación del contenido de las versiones de composiciones
+
+Se acuerda mantener diferenciados los campos `letra` y `contenido` de `VERSION_COMPOSICION`:
+
+- `letra` almacena el texto de la letra de la composición.
+- `contenido` almacena información adicional de la composición, como música, estructura, indicaciones o anotaciones.
+
+Ambos campos continúan siendo opcionales para admitir los distintos tipos de composiciones y materiales que puedan registrarse. La aplicación deberá definir qué información es necesaria según el tipo de composición.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

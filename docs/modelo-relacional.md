@@ -636,6 +636,21 @@ La solución lógica propuesta es declarar claves candidatas compuestas y utiliz
 
 Estas restricciones deben diseñarse sin duplicar datos innecesariamente. Antes de generar SQL se comprobará qué columnas deben incorporarse a las tablas intermedias y qué claves candidatas son necesarias para que las FKs compuestas sean válidas en el SGBD elegido.
 
+
+## 9. Coherencia entre puntuaciones, criterios y agrupaciones
+
+Se establece que una puntuación solo puede incluir criterios configurados para la misma edición y modalidad de la agrupación que realiza la actuación evaluada. No basta con que el criterio y la puntuación existan por separado: deben ser compatibles.
+
+La comprobación debe seguir esta relación:
+
+1. `PUNTUACION` identifica la `ACTUACION` evaluada.
+2. `ACTUACION` identifica la `AGRUPACION` que actúa.
+3. `AGRUPACION` determina su `anio` y `modalidad`.
+4. `DETALLE_PUNTUACION` identifica el `CRITERIO_PUNTUACION` utilizado.
+5. El `anio` y la `modalidad` del criterio deben coincidir con los de la agrupación evaluada.
+
+Esta regla se implementará mediante claves candidatas y foráneas compuestas si el diseño físico permite propagar los atributos necesarios sin inconsistencias; en caso contrario, se validará transaccionalmente en la lógica de negocio o mediante un mecanismo del SGBD. No se permitirá guardar una puntuación con criterios de otra edición o modalidad.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -846,6 +846,19 @@ Se mantienen las tablas `REPERTORIO`, `COMPOSICION` y `COMPOSICION_ACTUACION`. A
 
 La comprobación se hará en la lógica de negocio dentro de la transacción de registro, o mediante restricciones compuestas equivalentes en el diseño físico. No se permitirá incluir en una actuación composiciones del repertorio de otra agrupación.
 
+
+## 31. Auditoría: coherencia y límites de los criterios de puntuación
+
+Se acuerda mantener las tablas actuales y validar, al registrar cada línea de `DETALLE_PUNTUACION`, que el criterio de puntuación:
+
+1. Pertenece a la misma edición que la agrupación evaluada en la actuación.
+2. Está configurado para la modalidad de esa agrupación.
+3. Está asociado a la edición y modalidad correspondientes en `CRITERIO_PUNTUACION`.
+
+También se comprobará que `nota` sea mayor o igual que cero y menor o igual que `puntuacion_maxima` del criterio referenciado. El límite superior requiere una validación que consulte el registro del criterio, mediante lógica de negocio o un mecanismo equivalente del SGBD; un CHECK ordinario no puede comparar directamente con una columna de otra tabla.
+
+Estas comprobaciones se realizarán dentro de la transacción que registra o modifica el detalle de puntuación.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

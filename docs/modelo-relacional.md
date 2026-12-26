@@ -811,6 +811,19 @@ Se refuerzan las siguientes reglas:
 
 Estas condiciones se validarán en la lógica de negocio y, cuando el SGBD lo permita, mediante restricciones condicionales o índices únicos parciales. No se modifica la clave primaria.
 
+
+## 28. Auditoría: coherencia de ACTUACION con la edición
+
+Se mantiene la estructura actual de `ACTUACION`, con referencias a `SESION` y `AGRUPACION`, sin añadir columnas redundantes para la edición o la fase.
+
+Antes de crear una actuación, la aplicación deberá comprobar que:
+
+1. La sesión pertenece a una fase.
+2. La fase pertenece a una edición.
+3. La agrupación pertenece a esa misma edición.
+
+La validación se realizará en la lógica de negocio dentro de la misma transacción que registra la actuación, o mediante un mecanismo equivalente del SGBD. No se permitirá asociar una agrupación de una edición con una sesión de otra.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -991,6 +991,17 @@ La coherencia se comprobará siguiendo las relaciones `CLASIFICACION.id_fase →
 
 La aplicación comprobará esta condición al crear o modificar una clasificación, dentro de la misma transacción. También deberá impedir cambios posteriores de edición en la fase o agrupación que dejen clasificaciones incoherentes. Podrán utilizarse claves foráneas compuestas u otro mecanismo equivalente del SGBD para reforzar la integridad.
 
+
+## 44. Auditoría: restricciones de los premios
+
+Se acuerda mantener la estructura de `PREMIO` y establecer estas reglas:
+
+- `id_agrupacion`, `nombre`, `tipo_premio` y `fecha_concesion` serán obligatorios.
+- `id_entidad` será opcional, para permitir premios sin una entidad beneficiaria asociada.
+- `importe` será opcional. Si tiene valor, deberá ser mayor o igual que cero.
+
+La obligatoriedad de los campos se reflejará mediante `NOT NULL` y el importe se validará mediante un CHECK equivalente a `importe IS NULL OR importe >= 0`.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -982,6 +982,15 @@ Cada sesión tiene un horario general compartido por todas las actuaciones que c
 
 El horario de una sesión puede extenderse después de medianoche. Por tanto, una `hora_fin` menor que `hora_inicio` se interpretará como finalización en el día siguiente a la fecha de `SESION`; no se aplicará una regla simple que exija `hora_fin > hora_inicio` comparando únicamente los valores TIME.
 
+
+## 43. Auditoría: coherencia de edición en las clasificaciones
+
+Se acuerda garantizar que la agrupación de una fila de `CLASIFICACION` pertenece a la misma edición que la fase indicada.
+
+La coherencia se comprobará siguiendo las relaciones `CLASIFICACION.id_fase → FASE.id_fase → FASE.anio` y `CLASIFICACION.id_agrupacion → AGRUPACION.id_agrupacion → AGRUPACION.anio`. Los dos valores de edición deberán coincidir.
+
+La aplicación comprobará esta condición al crear o modificar una clasificación, dentro de la misma transacción. También deberá impedir cambios posteriores de edición en la fase o agrupación que dejen clasificaciones incoherentes. Podrán utilizarse claves foráneas compuestas u otro mecanismo equivalente del SGBD para reforzar la integridad.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

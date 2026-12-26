@@ -678,6 +678,13 @@ Se acuerda reforzar la relación de continuidad histórica entre agrupaciones co
 
 Para implementar las cardinalidades se establecerán restricciones `UNIQUE(id_agrupacion_origen)` y `UNIQUE(id_agrupacion_sucesora)` en `CONTINUIDAD_HISTORICA`. La desigualdad entre origen y sucesora puede expresarse mediante `CHECK`. La comprobación de que pertenecen a ediciones distintas y la detección de ciclos indirectos requieren lógica adicional o mecanismos específicos del SGBD.
 
+
+## 13. Cabezas de serie limitadas a preliminares
+
+Se confirma que las cabezas de serie solo existen en la fase de preliminares. Se mantiene el diseño de `CABEZA_SERIE` relacionado con `AGRUPACION` y `FASE`, sin vincularlo a un sorteo concreto. La fase indicada en cada registro debe ser la fase de preliminares de la misma edición que la agrupación.
+
+La aplicación deberá impedir crear o validar una cabeza de serie para cualquier otra fase. La identificación de la fase de preliminares debe basarse en la configuración de fases de la edición y no únicamente en una comparación textual no controlada del nombre.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

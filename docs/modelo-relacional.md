@@ -665,6 +665,19 @@ No se incorpora una tabla independiente `HISTORIAL_PUNTUACION` en esta fase del 
 
 Se permitirá modificar una puntuación durante un periodo corto y limitado después de su creación o envío. Una vez finalizado ese plazo, la puntuación quedará bloqueada y no podrá modificarse mediante el flujo ordinario. El plazo acordado es de **10 minutos desde el envío** de la puntuación. La aplicación deberá controlar el plazo y los permisos; no se añade por ahora una tabla de historial específica.
 
+
+## 12. Restricciones de continuidad histórica
+
+Se acuerda reforzar la relación de continuidad histórica entre agrupaciones con las siguientes reglas:
+
+- Una agrupación no puede ser sucesora de sí misma.
+- Cada agrupación puede tener como máximo una agrupación sucesora.
+- Cada agrupación puede tener como máximo una agrupación predecesora.
+- La agrupación de origen y la sucesora deben pertenecer a ediciones diferentes.
+- No se permiten ciclos de continuidad histórica, directos ni indirectos.
+
+Para implementar las cardinalidades se establecerán restricciones `UNIQUE(id_agrupacion_origen)` y `UNIQUE(id_agrupacion_sucesora)` en `CONTINUIDAD_HISTORICA`. La desigualdad entre origen y sucesora puede expresarse mediante `CHECK`. La comprobación de que pertenecen a ediciones distintas y la detección de ciclos indirectos requieren lógica adicional o mecanismos específicos del SGBD.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

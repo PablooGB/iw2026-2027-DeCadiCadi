@@ -782,6 +782,15 @@ Se confirma que `REGLA_MODALIDAD` se mantiene como una tabla genérica, configur
 
 Cada regla se identifica mediante `UNIQUE(anio, modalidad, nombre)` y almacena su valor junto con el tipo de valor. La aplicación interpretará y validará cada regla según su nombre y tipo, evitando asumir que todos los valores son numéricos o booleanos.
 
+
+## 25. Privacidad de sanciones y reclamaciones
+
+Se confirma que las reclamaciones y su historial serán accesibles únicamente al usuario reclamante y a los administradores autorizados. Los demás usuarios no podrán consultar el contenido de la reclamación ni sus registros históricos.
+
+Las sanciones oficiales podrán ser públicas cuando corresponda, de acuerdo con las reglas de publicación y los permisos definidos para la aplicación. La visibilidad pública de una sanción no implica hacer pública su reclamación ni su historial.
+
+Estas restricciones se aplicarán mediante el control de acceso de la aplicación y deberán comprobarse en todas las operaciones de consulta y modificación.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

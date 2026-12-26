@@ -28,6 +28,17 @@ GitHub se utiliza para alojar el repositorio, gestionar el código y la document
 
 Si se incorporan agentes de programación u otras herramientas de IA al flujo de trabajo, se documentarán aquí indicando qué herramienta se ha utilizado, para qué tareas y qué cambios ha generado.
 
+Claude (Anthropic)
+Claude se ha utilizado como asistente de programación en el inicio y cierre de sesión (issue 49), para:
+
+* Generar la configuración de Spring Security, la pantalla de login y la carga de usuarios y roles.
+* Generar la creación del administrador inicial mediante variables de entorno.
+* Añadir el botón de inicio y cierre de sesión y permitir el acceso público a las vistas existentes.
+* Generar las pruebas de inicio de sesión.
+* Resolver dudas sobre Git al incorporar los cambios.
+
+Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
+
 ## 3. Criterios de uso responsable
 
 El equipo se compromete a seguir estos criterios:

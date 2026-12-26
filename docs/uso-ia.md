@@ -38,6 +38,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Resolver dudas sobre Git al incorporar los cambios.
 * Generar el registro, la administración de usuarios, el control de acceso por roles, sus pruebas y docs/usuarios.md.
 * Generar el workflow de integración continua (issue 24) y su documentación.
+* Generar la gestión de ediciones (issue 37), sus pruebas y docs/ediciones.md (pendiente de revisar y probar).
 
 Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
 

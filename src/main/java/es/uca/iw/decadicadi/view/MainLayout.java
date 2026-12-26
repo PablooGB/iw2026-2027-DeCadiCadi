@@ -82,6 +82,7 @@ public class MainLayout extends AppLayout {
         // Ocultar el enlace es comodidad: el acceso lo protege @RolesAllowed
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
+            navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
         }
 
         addToDrawer(navigation);

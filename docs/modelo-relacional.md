@@ -791,6 +791,13 @@ Las sanciones oficiales podrán ser públicas cuando corresponda, de acuerdo con
 
 Estas restricciones se aplicarán mediante el control de acceso de la aplicación y deberán comprobarse en todas las operaciones de consulta y modificación.
 
+
+## 26. Publicación de versiones aprobadas
+
+Se acuerda que, cuando un administrador apruebe una versión de una publicación, esa versión podrá pasar a ser la versión visible públicamente. Las versiones anteriores se conservarán y no se sobrescribirán.
+
+Cuando se edite una publicación ya publicada, la nueva versión deberá pasar por el proceso de aprobación antes de sustituir a la versión que se muestra públicamente. Mientras tanto, la última versión aprobada seguirá siendo la visible. La aplicación deberá controlar el estado de cada versión y cuál es la versión aprobada vigente.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

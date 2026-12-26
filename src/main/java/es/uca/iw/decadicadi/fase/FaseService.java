@@ -1,9 +1,9 @@
 package es.uca.iw.decadicadi.fase;
 
-import java.time.LocalDateTime;
-import java.util.Comparator;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -29,78 +29,88 @@ public class FaseService {
     }
 
     public List<Fase> listarFases(Integer anio) {
-        return fases.findByEdicionAnio(anio).stream()
-                .sorted(Comparator.comparing(Fase::getTipo))
-                .toList();
+        return fases.findByEdicionAnioOrderByOrdenAsc(anio);
     }
 
-    public List<Sesion> listarSesiones(UUID faseId) {
-        return sesiones.findByFaseIdOrderByInicioAsc(faseId);
+    public List<Sesion> listarSesiones(Long faseId) {
+        return sesiones.findByFaseIdOrderByFechaAscHoraInicioAsc(faseId);
+    }
+
+    // id == null significa alta
+    @Transactional
+    public Fase guardarFase(Long id, Integer anio, String nombre, Integer orden,
+            LocalDate inicio, LocalDate fin) {
+        Fase fase = id == null ? new Fase(buscarEdicion(anio)) : buscarFase(id);
+        String limpio = texto(nombre, 50, "El nombre");
+        if (orden == null || orden < 1) {
+            throw new FaseException("El orden debe ser mayor que cero");
+        }
+        if (inicio != null && fin != null && fin.isBefore(inicio)) {
+            throw new FaseException("La fecha de fin no puede ser anterior a la de inicio");
+        }
+        for (Fase otra : listarFases(fase.getEdicion().getAnio())) {
+            if (!Objects.equals(otra.getId(), id)
+                    && (otra.getNombre().equalsIgnoreCase(limpio) || otra.getOrden() == orden)) {
+                throw new FaseException("Ya hay una fase con ese nombre u orden");
+            }
+        }
+        if (id != null && listarSesiones(id).stream()
+                .anyMatch(s -> fuera(s.getFecha(), inicio, fin))) {
+            throw new FaseException("Hay sesiones que quedarían fuera de esas fechas");
+        }
+        fase.cambiarDatos(limpio, orden, inicio, fin);
+        return fases.save(fase);
     }
 
     @Transactional
-    public Fase crearFase(Integer anio, TipoFase tipo) {
+    public Sesion guardarSesion(Long id, Long faseId, String nombre, LocalDate fecha,
+            LocalTime inicio, LocalTime fin, String lugar) {
+        Sesion sesion = id == null ? new Sesion(buscarFase(faseId))
+                : sesiones.findById(id)
+                        .orElseThrow(() -> new FaseException("La sesión no existe"));
+        Fase fase = sesion.getFase();
+        String limpio = texto(nombre, 100, "El nombre");
+        if (fecha == null || inicio == null || fin == null || inicio.equals(fin)) {
+            throw new FaseException("Indica fecha, hora de inicio y una hora de fin distinta");
+        }
+        if (fuera(fecha, fase.getFechaInicio(), fase.getFechaFin())) {
+            throw new FaseException("La fecha está fuera del periodo de la fase");
+        }
+        String sitio = lugar == null || lugar.isBlank() ? null : texto(lugar, 150, "El lugar");
+        boolean repetida = listarSesiones(fase.getId()).stream()
+                .anyMatch(s -> !Objects.equals(s.getId(), id)
+                        && s.getNombre().equalsIgnoreCase(limpio));
+        if (repetida) {
+            throw new FaseException("Ya hay una sesión con ese nombre en la fase");
+        }
+        sesion.planificar(limpio, fecha, inicio, fin, sitio);
+        return sesiones.save(sesion);
+    }
+
+    private static boolean fuera(LocalDate fecha, LocalDate inicio, LocalDate fin) {
+        return (inicio != null && fecha.isBefore(inicio)) || (fin != null && fecha.isAfter(fin));
+    }
+
+    private static String texto(String valor, int maximo, String campo) {
+        if (valor == null || valor.isBlank() || valor.strip().length() > maximo) {
+            throw new FaseException(campo + " es obligatorio (máximo " + maximo + " caracteres)");
+        }
+        return valor.strip();
+    }
+
+    private Edicion buscarEdicion(Integer anio) {
         if (anio == null) {
             throw new FaseException("Selecciona una edición");
         }
-        Edicion edicion = ediciones.findById(anio)
+        return ediciones.findById(anio)
                 .orElseThrow(() -> new FaseException("La edición no existe"));
-        comprobarTipo(anio, tipo);
-        return fases.save(new Fase(edicion, tipo));
     }
 
-    @Transactional
-    public void cambiarTipo(UUID faseId, TipoFase tipo) {
-        Fase fase = buscarFase(faseId);
-        if (fase.getTipo() != tipo) {
-            comprobarTipo(fase.getEdicion().getAnio(), tipo);
-            fase.cambiarTipo(tipo);
-        }
-    }
-
-    @Transactional
-    public Sesion crearSesion(UUID faseId, LocalDateTime inicio, String lugar) {
-        Fase fase = buscarFase(faseId);
-        validarSesion(faseId, null, inicio, lugar);
-        return sesiones.save(new Sesion(fase, inicio, lugar.strip()));
-    }
-
-    @Transactional
-    public void actualizarSesion(UUID id, LocalDateTime inicio, String lugar) {
-        Sesion sesion = sesiones.findById(id)
-                .orElseThrow(() -> new FaseException("La sesión no existe"));
-        validarSesion(sesion.getFase().getId(), id, inicio, lugar);
-        sesion.planificar(inicio, lugar.strip());
-    }
-
-    private Fase buscarFase(UUID id) {
+    private Fase buscarFase(Long id) {
         if (id == null) {
             throw new FaseException("Selecciona una fase");
         }
         return fases.findById(id)
                 .orElseThrow(() -> new FaseException("La fase no existe"));
-    }
-
-    private void comprobarTipo(Integer anio, TipoFase tipo) {
-        if (tipo == null) {
-            throw new FaseException("Selecciona el tipo de fase");
-        }
-        if (fases.existsByEdicionAnioAndTipo(anio, tipo)) {
-            throw new FaseException("La edición ya tiene esa fase");
-        }
-    }
-
-    private void validarSesion(UUID faseId, UUID sesionId, LocalDateTime inicio, String lugar) {
-        if (inicio == null) {
-            throw new FaseException("Indica la fecha y la hora");
-        }
-        if (lugar == null || lugar.isBlank() || lugar.strip().length() > 100) {
-            throw new FaseException("El lugar es obligatorio (máximo 100 caracteres)");
-        }
-        sesiones.findByFaseIdAndInicio(faseId, inicio)
-                .filter(otra -> !otra.getId().equals(sesionId))
-                .ifPresent(otra -> {
-                    throw new FaseException("Ya hay una sesión de esta fase a esa hora");
-                });
     }
 }

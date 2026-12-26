@@ -4,7 +4,9 @@ import java.time.format.DateTimeFormatter;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.datetimepicker.DateTimePicker;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.timepicker.TimePicker;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
@@ -26,7 +28,7 @@ import jakarta.annotation.security.RolesAllowed;
 @RolesAllowed("ADMINISTRADOR")
 public class FasesView extends VerticalLayout {
 
-    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final FaseService servicio;
     private final ComboBox<Edicion> edicion = new ComboBox<>("Edición");
@@ -41,7 +43,10 @@ public class FasesView extends VerticalLayout {
         edicion.setItemLabelGenerator(Edicion::getDenominacion);
         edicion.addValueChangeListener(e -> actualizarFases());
 
-        fases.addColumn(fase -> fase.getTipo().texto()).setHeader("Fase");
+        fases.addColumn(Fase::getOrden).setHeader("Orden");
+        fases.addColumn(Fase::getNombre).setHeader("Fase");
+        fases.addColumn(Fase::getFechaInicio).setHeader("Desde");
+        fases.addColumn(Fase::getFechaFin).setHeader("Hasta");
         fases.addComponentColumn(fase -> new Button("Editar", e -> abrirFase(fase)));
         fases.setEmptyStateText("Elige una edición y añade sus fases.");
         fases.setAllRowsVisible(true);
@@ -50,7 +55,10 @@ public class FasesView extends VerticalLayout {
             actualizarSesiones();
         });
 
-        sesiones.addColumn(sesion -> FECHA.format(sesion.getInicio())).setHeader("Fecha y hora");
+        sesiones.addColumn(Sesion::getNombre).setHeader("Sesión");
+        sesiones.addColumn(sesion -> FECHA.format(sesion.getFecha())).setHeader("Fecha");
+        sesiones.addColumn(Sesion::getHoraInicio).setHeader("Inicio");
+        sesiones.addColumn(Sesion::getHoraFin).setHeader("Fin");
         sesiones.addColumn(Sesion::getLugar).setHeader("Lugar");
         sesiones.addComponentColumn(sesion -> new Button("Editar", e -> abrirSesion(sesion)));
         sesiones.setEmptyStateText("Selecciona una fase para ver sus sesiones.");
@@ -68,21 +76,24 @@ public class FasesView extends VerticalLayout {
             Notification.show("Selecciona una edición");
             return;
         }
-        ComboBox<TipoFase> tipo = new ComboBox<>("Tipo de fase");
-        tipo.setItems(TipoFase.values());
-        tipo.setItemLabelGenerator(TipoFase::texto);
+        TextField nombre = new TextField("Nombre");
+        IntegerField orden = new IntegerField("Orden");
+        DatePicker desde = new DatePicker("Desde (opcional)");
+        DatePicker hasta = new DatePicker("Hasta (opcional)");
         if (fase != null) {
-            tipo.setValue(fase.getTipo());
+            nombre.setValue(fase.getNombre());
+            orden.setValue(fase.getOrden());
+            desde.setValue(fase.getFechaInicio());
+            hasta.setValue(fase.getFechaFin());
         }
 
-        abrirDialogo(fase == null ? "Nueva fase" : "Editar fase", new FormLayout(tipo), () -> {
-            if (fase == null) {
-                servicio.crearFase(edicion.getValue().getAnio(), tipo.getValue());
-            } else {
-                servicio.cambiarTipo(fase.getId(), tipo.getValue());
-            }
-            actualizarFases();
-        });
+        abrirDialogo(fase == null ? "Nueva fase" : "Editar fase",
+                new FormLayout(nombre, orden, desde, hasta), () -> {
+                    servicio.guardarFase(fase == null ? null : fase.getId(),
+                            edicion.getValue().getAnio(), nombre.getValue(), orden.getValue(),
+                            desde.getValue(), hasta.getValue());
+                    actualizarFases();
+                });
     }
 
     // sesion == null significa alta
@@ -91,23 +102,25 @@ public class FasesView extends VerticalLayout {
             Notification.show("Selecciona una fase");
             return;
         }
-        DateTimePicker inicio = new DateTimePicker("Fecha y hora");
-        TextField lugar = new TextField("Lugar");
+        TextField nombre = new TextField("Nombre");
+        DatePicker fecha = new DatePicker("Fecha");
+        TimePicker inicio = new TimePicker("Hora de inicio");
+        TimePicker fin = new TimePicker("Hora de fin");
+        TextField lugar = new TextField("Lugar (opcional)");
         lugar.setValue("Gran Teatro Falla");
         if (sesion != null) {
-            inicio.setValue(sesion.getInicio());
-            lugar.setValue(sesion.getLugar());
+            nombre.setValue(sesion.getNombre());
+            fecha.setValue(sesion.getFecha());
+            inicio.setValue(sesion.getHoraInicio());
+            fin.setValue(sesion.getHoraFin());
+            lugar.setValue(sesion.getLugar() == null ? "" : sesion.getLugar());
         }
 
         abrirDialogo(sesion == null ? "Nueva sesión" : "Editar sesión",
-                new FormLayout(inicio, lugar), () -> {
-                    if (sesion == null) {
-                        servicio.crearSesion(seleccionada.getId(), inicio.getValue(),
-                                lugar.getValue());
-                    } else {
-                        servicio.actualizarSesion(sesion.getId(), inicio.getValue(),
-                                lugar.getValue());
-                    }
+                new FormLayout(nombre, fecha, inicio, fin, lugar), () -> {
+                    servicio.guardarSesion(sesion == null ? null : sesion.getId(),
+                            seleccionada.getId(), nombre.getValue(), fecha.getValue(),
+                            inicio.getValue(), fin.getValue(), lugar.getValue());
                     actualizarSesiones();
                 });
     }

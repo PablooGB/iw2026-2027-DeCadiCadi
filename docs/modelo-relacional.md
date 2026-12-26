@@ -1,0 +1,635 @@
+# Modelo relacional de DeCadiCadi
+
+**Proyecto:** Ingeniería Web 2026/2027  
+**Repositorio:** `PablooGB/iw2026-2027-DeCadiCadi`  
+**Issue:** #30 — Elaborar el modelo relacional de la base de datos  
+**Estado:** Borrador de diseño para revisión del equipo
+
+---
+
+## 1. Objetivo
+
+Este documento transforma el modelo Entidad-Relación global de DeCadiCadi en un modelo relacional. Se identifican las tablas, sus atributos, claves primarias (PK), claves foráneas (FK), restricciones de unicidad y reglas de integridad necesarias para gestionar el COAC.
+
+El diseño se ha organizado en nueve bloques para mantener la misma estructura utilizada durante la revisión del modelo conceptual.
+
+**Importante:** este documento recoge las decisiones tomadas durante el diseño. Todavía debe realizarse una revisión global de coherencia y una validación del equipo. No constituye todavía un esquema SQL ejecutable ni autoriza a implementar entidades JPA o migraciones.
+
+## 2. Convenciones
+
+- Los nombres de tablas se escriben en mayúsculas y en singular o según el nombre funcional acordado.
+- Los identificadores artificiales utilizan el tipo `BIGINT`, salvo que se indique una clave natural.
+- `PK`: clave primaria.
+- `FK`: clave foránea.
+- `UNIQUE`: restricción de unicidad.
+- `NOT NULL`: atributo obligatorio.
+- `CHECK`: condición que debe cumplir el valor.
+- Los campos marcados como opcionales admiten `NULL`.
+- `TEXT` se reserva para contenido o descripciones extensas.
+- Los tipos y restricciones concretos deberán adaptarse al SGBD que se seleccione.
+
+## 3. Modelo relacional por bloques
+
+# Bloque 1. Ediciones, agrupaciones, personas y repertorio
+
+### 3.1. EDICION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `anio` | INT | PK |
+
+El año identifica de forma natural una edición del concurso.
+
+### 3.2. AGRUPACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_agrupacion` | BIGINT | PK |
+| `nombre` | VARCHAR(150) | NOT NULL |
+| `modalidad` | VARCHAR(50) | NOT NULL |
+| `anio` | INT | FK → EDICION(anio), NOT NULL |
+
+**Restricción:** `UNIQUE(nombre, anio)`. El nombre no puede repetirse dentro de una misma edición. La modalidad se almacena como texto y sus valores válidos deberán controlarse en la aplicación o mediante una restricción de dominio.
+
+### 3.3. PERSONA
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_persona` | BIGINT | PK |
+| `nombre` | VARCHAR(100) | NOT NULL |
+| `apellidos` | VARCHAR(150) | NOT NULL |
+| `documento_identidad` | VARCHAR(20) | Opcional |
+| `email` | VARCHAR(150) | Opcional |
+
+### 3.4. PARTICIPACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_persona` | BIGINT | PK, FK → PERSONA(id_persona) |
+| `id_agrupacion` | BIGINT | PK, FK → AGRUPACION(id_agrupacion) |
+
+**PK compuesta:** (`id_persona`, `id_agrupacion`). Resuelve la relación muchos a muchos entre personas y agrupaciones.
+
+### 3.5. AUTORIA
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_autoria` | BIGINT | PK |
+| `id_persona` | BIGINT | FK → PERSONA(id_persona), NOT NULL |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `tipo_autoria` | VARCHAR(20) | NOT NULL |
+
+**Restricción:** `UNIQUE(id_persona, id_agrupacion)`. Un registro representa la autoría de una persona para una agrupación; el tipo permite distinguir letra, música o ambas. La autoría no exige que la persona participe como componente. Se establece un máximo de dos personas autoras por agrupación; deberá garantizarse mediante lógica adicional o un mecanismo específico del SGBD.
+
+### 3.6. CONTINUIDAD_HISTORICA
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_continuidad` | BIGINT | PK |
+| `id_agrupacion_origen` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `id_agrupacion_sucesora` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `id_usuario_validador` | BIGINT | FK → USUARIO(id_usuario), opcional |
+| `fecha_validacion` | TIMESTAMP | Opcional |
+
+La continuidad es opcional y debe validarla un administrador. Cada agrupación puede tener como máximo una sucesora y una predecesora. Las restricciones de unicidad sobre origen y sucesora deben impedir relaciones duplicadas y múltiples continuidades incompatibles. Debe comprobarse que origen y sucesora corresponden a ediciones distintas y que no se relaciona una agrupación consigo misma.
+
+### 3.7. REPERTORIO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_repertorio` | BIGINT | PK |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL, UNIQUE |
+
+La unicidad de `id_agrupacion` garantiza como máximo un repertorio por agrupación. La existencia obligatoria de un repertorio para toda agrupación deberá garantizarse en el proceso de alta o mediante lógica adicional.
+
+### 3.8. COMPOSICION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_composicion` | BIGINT | PK |
+| `id_repertorio` | BIGINT | FK → REPERTORIO(id_repertorio), NOT NULL |
+| `nombre` | VARCHAR(150) | NOT NULL |
+| `tipo` | VARCHAR(50) | NOT NULL |
+
+Cada composición pertenece a un único repertorio. El versionado se detalla en el bloque 7.
+
+# Bloque 2. Usuarios, roles, entidades e inscripciones
+
+### 3.9. USUARIO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_usuario` | BIGINT | PK |
+| `nombre_usuario` | VARCHAR(50) | NOT NULL, UNIQUE |
+| `email` | VARCHAR(150) | NOT NULL, UNIQUE |
+| `contrasena` | VARCHAR(255) | NOT NULL |
+| `id_persona` | BIGINT | FK → PERSONA(id_persona), opcional, UNIQUE |
+
+La relación con PERSONA es opcional y 1:1. La contraseña debe almacenarse mediante un mecanismo seguro de hash, nunca en texto plano.
+
+### 3.10. ROL
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_rol` | BIGINT | PK |
+| `nombre` | VARCHAR(30) | NOT NULL, UNIQUE |
+| `descripcion` | VARCHAR(255) | Opcional |
+
+Roles iniciales previstos: ADMIN, REPRESENTANTE, JURADO y LECTOR.
+
+### 3.11. USUARIO_ROL
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_usuario` | BIGINT | PK, FK → USUARIO(id_usuario) |
+| `id_rol` | BIGINT | PK, FK → ROL(id_rol) |
+
+**PK compuesta:** (`id_usuario`, `id_rol`). Resuelve la relación muchos a muchos entre usuarios y roles.
+
+### 3.12. ENTIDAD
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_entidad` | BIGINT | PK |
+| `nombre` | VARCHAR(150) | NOT NULL |
+| `tipo_entidad` | VARCHAR(30) | NOT NULL |
+| `nif_cif` | VARCHAR(20) | NOT NULL, UNIQUE |
+| `email_contacto` | VARCHAR(150) | Opcional |
+| `telefono` | VARCHAR(20) | Opcional |
+| `direccion` | VARCHAR(255) | Opcional |
+
+### 3.13. USUARIO_ENTIDAD
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_usuario` | BIGINT | PK, FK → USUARIO(id_usuario) |
+| `id_entidad` | BIGINT | PK, FK → ENTIDAD(id_entidad) |
+| `tipo_autorizacion` | VARCHAR(50) | Opcional |
+| `estado` | VARCHAR(20) | NOT NULL |
+| `fecha_inicio` | DATE | Opcional |
+| `fecha_fin` | DATE | Opcional |
+
+**PK compuesta:** (`id_usuario`, `id_entidad`). Existe una autorización por pareja usuario-entidad; los cambios se reflejan actualizando su estado, tipo y fechas.
+
+### 3.14. INSCRIPCION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_inscripcion` | BIGINT | PK |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL, UNIQUE |
+| `id_entidad` | BIGINT | FK → ENTIDAD(id_entidad), NOT NULL |
+| `fecha_inscripcion` | TIMESTAMP | NOT NULL |
+| `estado` | VARCHAR(20) | NOT NULL |
+| `fecha_validacion` | TIMESTAMP | Opcional |
+| `motivo_rechazo` | TEXT | Opcional |
+
+Una agrupación tiene como máximo una inscripción. Las correcciones y reenvíos actualizan la misma inscripción y generan registros en HISTORIAL_INSCRIPCION.
+
+### 3.15. HISTORIAL_INSCRIPCION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_historial` | BIGINT | PK |
+| `id_inscripcion` | BIGINT | FK → INSCRIPCION(id_inscripcion), NOT NULL |
+| `id_usuario` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `fecha` | TIMESTAMP | NOT NULL |
+| `accion` | VARCHAR(50) | NOT NULL |
+| `datos_anteriores` | TEXT | Opcional |
+| `datos_nuevos` | TEXT | Opcional |
+
+Los registros históricos se conservan y no se sobrescriben.
+
+# Bloque 3. Participaciones, autoría y continuidad histórica
+
+### 3.16. TIPO_PARTICIPACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_tipo_participacion` | BIGINT | PK |
+| `nombre` | VARCHAR(50) | NOT NULL, UNIQUE |
+| `descripcion` | VARCHAR(255) | Opcional |
+
+Tipos iniciales: COMPONENTE, FIGURANTE e INTERPRETE_OCASIONAL.
+
+### 3.17. DETALLE_PARTICIPACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_persona` | BIGINT | PK, FK |
+| `id_agrupacion` | BIGINT | PK, FK |
+| `id_tipo_participacion` | BIGINT | PK, FK → TIPO_PARTICIPACION(id_tipo_participacion) |
+| `es_portavoz` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `es_titular` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `canta` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `habla` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `toca_instrumento` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `instrumento` | VARCHAR(100) | Opcional |
+
+**PK compuesta:** (`id_persona`, `id_agrupacion`, `id_tipo_participacion`). FK compuesta (`id_persona`, `id_agrupacion`) → PARTICIPACION. Solo un COMPONENTE puede ser portavoz y debe existir como máximo un portavoz por agrupación. Un FIGURANTE no canta, habla ni toca instrumentos. El instrumento solo se indica cuando `toca_instrumento = TRUE`. Estas condiciones requieren CHECK y, para reglas entre filas, lógica adicional.
+
+### 3.18. HISTORIAL_PARTICIPACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_historial` | BIGINT | PK |
+| `id_persona` | BIGINT | FK compuesta → PARTICIPACION, NOT NULL |
+| `id_agrupacion` | BIGINT | FK compuesta → PARTICIPACION, NOT NULL |
+| `id_usuario` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `fecha` | TIMESTAMP | NOT NULL |
+| `accion` | VARCHAR(30) | NOT NULL |
+| `datos_anteriores` | TEXT | Opcional |
+| `datos_nuevos` | TEXT | Opcional |
+
+La FK compuesta (`id_persona`, `id_agrupacion`) referencia PARTICIPACION. Acciones previstas: ALTA, MODIFICACION y BAJA. Se conserva el historial sin borrar físicamente la participación.
+
+# Bloque 4. Fases, sesiones, actuaciones y jurado
+
+### 3.19. FASE
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_fase` | BIGINT | PK |
+| `anio` | INT | FK → EDICION(anio), NOT NULL |
+| `nombre` | VARCHAR(50) | NOT NULL |
+| `orden` | INT | NOT NULL |
+| `fecha_inicio` | DATE | Opcional |
+| `fecha_fin` | DATE | Opcional |
+
+**Restricciones:** `UNIQUE(anio, nombre)`, `UNIQUE(anio, orden)`, `orden > 0` y fecha de fin igual o posterior a la de inicio. Las fases son configurables por edición y modalidad cuando corresponda.
+
+### 3.20. SESION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_sesion` | BIGINT | PK |
+| `id_fase` | BIGINT | FK → FASE(id_fase), NOT NULL |
+| `nombre` | VARCHAR(100) | NOT NULL |
+| `fecha` | DATE | NOT NULL |
+| `hora_inicio` | TIME | Opcional |
+| `hora_fin` | TIME | Opcional |
+| `lugar` | VARCHAR(150) | Opcional |
+
+**Restricciones:** `UNIQUE(id_fase, nombre)`; si se indican ambas horas, hora_fin debe ser posterior a hora_inicio.
+
+### 3.21. ACTUACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_actuacion` | BIGINT | PK |
+| `id_sesion` | BIGINT | FK → SESION(id_sesion), NOT NULL |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `orden_actuacion` | INT | NOT NULL |
+| `hora_prevista` | TIME | Opcional |
+| `hora_real` | TIME | Opcional |
+| `estado` | VARCHAR(30) | NOT NULL |
+
+**Restricciones:** `UNIQUE(id_sesion, id_agrupacion)`, `UNIQUE(id_sesion, orden_actuacion)`, `orden_actuacion > 0`. Estados iniciales: PROGRAMADA, REALIZADA y CANCELADA.
+
+### 3.22. JURADO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_jurado` | BIGINT | PK |
+| `anio` | INT | FK → EDICION(anio), NOT NULL, UNIQUE |
+| `fecha_constitucion` | DATE | Opcional |
+| `estado` | VARCHAR(30) | NOT NULL |
+
+Estados iniciales: PENDIENTE, ACTIVO y CERRADO. Cada edición dispone de exactamente un jurado; la unicidad de `anio` garantiza como máximo uno y la creación obligatoria debe controlarse en el proceso de configuración de la edición.
+
+### 3.23. MIEMBRO_JURADO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_miembro_jurado` | BIGINT | PK |
+| `id_jurado` | BIGINT | FK → JURADO(id_jurado), NOT NULL |
+| `id_persona` | BIGINT | FK → PERSONA(id_persona), NOT NULL |
+| `cargo` | VARCHAR(30) | NOT NULL |
+| `fecha_inicio` | DATE | Opcional |
+| `fecha_fin` | DATE | Opcional |
+
+**Restricción:** `UNIQUE(id_jurado, id_persona)`. Cargos iniciales: PRESIDENCIA, SECRETARIA, VOCAL_TITULAR y VOCAL_SUPLENTE. Todos los miembros evalúan las agrupaciones, pero solo vocales titulares y suplentes pueden introducir puntuaciones.
+
+# Bloque 5. Puntuaciones y clasificaciones
+
+### 3.24. CRITERIO_PUNTUACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_criterio` | BIGINT | PK |
+| `anio` | INT | FK → EDICION(anio), NOT NULL |
+| `modalidad` | VARCHAR(50) | NOT NULL |
+| `nombre` | VARCHAR(100) | NOT NULL |
+| `aspecto` | VARCHAR(50) | NOT NULL |
+| `descripcion` | VARCHAR(255) | Opcional |
+| `puntuacion_maxima` | DECIMAL(8,2) | NOT NULL |
+| `coeficiente` | DECIMAL(8,2) | NOT NULL |
+| `orden` | INT | NOT NULL |
+
+**Restricciones:** `UNIQUE(anio, modalidad, nombre, aspecto)`, `puntuacion_maxima > 0`, `coeficiente >= 0` y `orden > 0`. Los criterios y valores concretos se configurarán conforme a las bases de cada edición.
+
+### 3.25. PUNTUACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_puntuacion` | BIGINT | PK |
+| `id_miembro_jurado` | BIGINT | FK → MIEMBRO_JURADO(id_miembro_jurado), NOT NULL |
+| `id_actuacion` | BIGINT | FK → ACTUACION(id_actuacion), NOT NULL |
+| `fecha_puntuacion` | TIMESTAMP | NOT NULL |
+| `estado` | VARCHAR(20) | NOT NULL |
+
+**Restricción:** `UNIQUE(id_miembro_jurado, id_actuacion)`. Estados previstos: BORRADOR, ENVIADA y RECTIFICADA. Solo vocales titulares y suplentes pueden puntuar. La restricción por cargo requiere lógica adicional.
+
+### 3.26. DETALLE_PUNTUACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_puntuacion` | BIGINT | PK, FK → PUNTUACION(id_puntuacion) |
+| `id_criterio` | BIGINT | PK, FK → CRITERIO_PUNTUACION(id_criterio) |
+| `nota` | DECIMAL(8,2) | NOT NULL |
+| `observaciones` | VARCHAR(500) | Opcional |
+
+**PK compuesta:** (`id_puntuacion`, `id_criterio`). CHECK: `nota >= 0`. La nota no puede superar la puntuación máxima del criterio; al depender de otra tabla, esta comprobación necesita lógica adicional o un mecanismo específico del SGBD. Cada puntuación tendrá una o varias líneas de detalle.
+
+### 3.27. PARAMETRO_CLASIFICACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_parametro` | BIGINT | PK |
+| `id_fase` | BIGINT | FK → FASE(id_fase), NOT NULL |
+| `nombre` | VARCHAR(100) | NOT NULL |
+| `descripcion` | VARCHAR(255) | Opcional |
+| `valor` | DECIMAL(10,2) | NOT NULL |
+| `tipo_valor` | VARCHAR(30) | NOT NULL |
+
+**Restricción:** `UNIQUE(id_fase, nombre)`. Tipos previstos: NUMERICO, PORCENTAJE y BOOLEANO. Los parámetros se configuran por fase. Para BOOLEANO se deberá acordar si se almacena como valor 0/1 o si se cambia el tipo de la columna a BOOLEAN.
+
+### 3.28. CLASIFICACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_clasificacion` | BIGINT | PK |
+| `id_fase` | BIGINT | FK → FASE(id_fase), NOT NULL |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `posicion` | INT | NOT NULL |
+| `puntuacion_total` | DECIMAL(10,2) | NOT NULL |
+| `puntuacion_acumulada` | DECIMAL(10,2) | NOT NULL |
+| `fecha_calculo` | TIMESTAMP | NOT NULL |
+
+**Restricciones:** `UNIQUE(id_fase, id_agrupacion)`, `posicion > 0`, `puntuacion_total >= 0` y `puntuacion_acumulada >= 0`. Se almacena un resultado por agrupación y fase. Los criterios exactos de acumulación y desempate se configuran mediante las reglas aplicables y deben validarse con las bases del concurso.
+
+# Bloque 6. Sorteos, cabezas de serie, premios y reglas de modalidad
+
+### 3.29. SORTEO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_sorteo` | BIGINT | PK |
+| `id_fase` | BIGINT | FK → FASE(id_fase), NOT NULL |
+| `fecha_sorteo` | TIMESTAMP | NOT NULL |
+| `descripcion` | VARCHAR(255) | Opcional |
+| `estado` | VARCHAR(20) | NOT NULL |
+
+Estados previstos: PENDIENTE, REALIZADO y ANULADO. Cada sorteo pertenece a una fase.
+
+### 3.30. AGRUPACION_SORTEO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_sorteo` | BIGINT | PK, FK → SORTEO(id_sorteo) |
+| `id_agrupacion` | BIGINT | PK, FK → AGRUPACION(id_agrupacion) |
+| `numero_extraido` | INT | Opcional |
+| `orden_resultante` | INT | Opcional |
+| `fecha_asignacion` | TIMESTAMP | Opcional |
+
+**PK compuesta:** (`id_sorteo`, `id_agrupacion`). Una agrupación no puede repetirse en un sorteo. `numero_extraido` y `orden_resultante`, si se informan, deben ser positivos. El orden resultante debe ser único dentro del sorteo cuando esté asignado.
+
+### 3.31. CABEZA_SERIE
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_cabeza_serie` | BIGINT | PK |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `id_fase` | BIGINT | FK → FASE(id_fase), NOT NULL |
+| `id_usuario_validador` | BIGINT | FK → USUARIO(id_usuario), opcional |
+| `fecha_validacion` | TIMESTAMP | Opcional |
+| `estado` | VARCHAR(20) | NOT NULL |
+| `renuncia` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+
+**Restricción:** `UNIQUE(id_agrupacion, id_fase)`. La designación se limita a la fase de preliminares. Estados previstos: PENDIENTE, VALIDADA y RECHAZADA. Si está VALIDADA deben constar usuario validador y fecha. Se contempla la renuncia. La correspondencia entre fase, edición y agrupación debe verificarse mediante lógica adicional o restricciones compuestas.
+
+### 3.32. PREMIO
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_premio` | BIGINT | PK |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `id_entidad` | BIGINT | FK → ENTIDAD(id_entidad), opcional |
+| `nombre` | VARCHAR(150) | NOT NULL |
+| `descripcion` | VARCHAR(255) | Opcional |
+| `tipo_premio` | VARCHAR(50) | NOT NULL |
+| `fecha_concesion` | DATE | NOT NULL |
+| `importe` | DECIMAL(10,2) | Opcional |
+
+Una agrupación puede recibir varios premios. La entidad beneficiaria es opcional y el importe solo se informa cuando corresponda.
+
+### 3.33. REGLA_MODALIDAD
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_regla` | BIGINT | PK |
+| `anio` | INT | FK → EDICION(anio), NOT NULL |
+| `modalidad` | VARCHAR(50) | NOT NULL |
+| `nombre` | VARCHAR(100) | NOT NULL |
+| `descripcion` | VARCHAR(255) | Opcional |
+| `valor` | VARCHAR(100) | NOT NULL |
+| `tipo_valor` | VARCHAR(30) | NOT NULL |
+
+**Restricción:** `UNIQUE(anio, modalidad, nombre)`. Tipos previstos: NUMERICO, BOOLEANO, TEXTO y PORCENTAJE. Esta tabla permite configurar límites y condiciones por edición y modalidad sin fijarlos en el código.
+
+# Bloque 7. Repertorio, composiciones y versiones
+
+### 3.34. VERSION_COMPOSICION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_version` | BIGINT | PK |
+| `id_composicion` | BIGINT | FK → COMPOSICION(id_composicion), NOT NULL |
+| `numero_version` | INT | NOT NULL |
+| `letra` | TEXT | Opcional |
+| `contenido` | TEXT | Opcional |
+| `fecha_creacion` | TIMESTAMP | NOT NULL |
+| `id_usuario` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `motivo_cambio` | VARCHAR(255) | Opcional |
+
+**Restricciones:** `UNIQUE(id_composicion, numero_version)` y `numero_version > 0`. Las versiones anteriores se conservan y no se sobrescriben. Cada composición debe tener al menos una versión; se garantizará en el proceso de creación o mediante lógica adicional.
+
+### 3.35. COMPOSICION_ACTUACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_actuacion` | BIGINT | PK, FK → ACTUACION(id_actuacion) |
+| `id_composicion` | BIGINT | PK, FK → COMPOSICION(id_composicion) |
+| `id_version` | BIGINT | FK → VERSION_COMPOSICION(id_version), NOT NULL |
+| `orden_interpretacion` | INT | NOT NULL |
+| `observaciones` | VARCHAR(255) | Opcional |
+
+**PK compuesta:** (`id_actuacion`, `id_composicion`). **Restricción:** `UNIQUE(id_actuacion, orden_interpretacion)` y `orden_interpretacion > 0`. Debe garantizarse que la versión elegida pertenece a la composición indicada y que la composición pertenece al repertorio de la agrupación que realiza la actuación. Para la primera comprobación se propone una FK compuesta sobre (`id_composicion`, `id_version`) hacia VERSION_COMPOSICION, declarando esa pareja como UNIQUE.
+
+# Bloque 8. Sanciones y reclamaciones
+
+### 3.36. SANCION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_sancion` | BIGINT | PK |
+| `id_agrupacion` | BIGINT | FK → AGRUPACION(id_agrupacion), NOT NULL |
+| `tipo_sancion` | VARCHAR(50) | NOT NULL |
+| `descripcion` | TEXT | NOT NULL |
+| `puntos_penalizacion` | DECIMAL(8,2) | Opcional |
+| `fecha_imposicion` | TIMESTAMP | NOT NULL |
+| `estado` | VARCHAR(30) | NOT NULL |
+| `id_usuario_responsable` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+
+Estados previstos: PENDIENTE, FIRME, ANULADA y RECURRIDA. La sanción se relaciona con la agrupación; la edición se obtiene a través de ella. Los puntos de penalización, si se indican, no pueden ser negativos.
+
+### 3.37. RECLAMACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_reclamacion` | BIGINT | PK |
+| `id_sancion` | BIGINT | FK → SANCION(id_sancion), NOT NULL, UNIQUE |
+| `id_usuario_reclamante` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `fecha_presentacion` | TIMESTAMP | NOT NULL |
+| `motivo` | TEXT | NOT NULL |
+| `estado` | VARCHAR(30) | NOT NULL |
+| `resolucion` | TEXT | Opcional |
+| `fecha_resolucion` | TIMESTAMP | Opcional |
+| `id_usuario_resolutor` | BIGINT | FK → USUARIO(id_usuario), opcional |
+
+La unicidad de `id_sancion` permite como máximo una reclamación por sanción. Estados previstos: PENDIENTE, EN_REVISION, ACEPTADA y RECHAZADA. La resolución, fecha y usuario resolutor se completan cuando se resuelve.
+
+### 3.38. HISTORIAL_RECLAMACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_historial` | BIGINT | PK |
+| `id_reclamacion` | BIGINT | FK → RECLAMACION(id_reclamacion), NOT NULL |
+| `id_usuario` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `fecha` | TIMESTAMP | NOT NULL |
+| `accion` | VARCHAR(50) | NOT NULL |
+| `estado_anterior` | VARCHAR(30) | Opcional |
+| `estado_nuevo` | VARCHAR(30) | Opcional |
+| `observaciones` | TEXT | Opcional |
+
+Acciones previstas: PRESENTACION, CAMBIO_ESTADO, APORTACION_DOCUMENTACION, RESOLUCION y MODIFICACION. El historial es inmutable y se conserva para trazabilidad.
+
+# Bloque 9. Publicaciones y comunicaciones
+
+### 3.39. PUBLICACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_publicacion` | BIGINT | PK |
+| `anio` | INT | FK → EDICION(anio), NOT NULL |
+| `id_fase` | BIGINT | FK → FASE(id_fase), opcional |
+| `titulo` | VARCHAR(200) | NOT NULL |
+| `tipo` | VARCHAR(50) | NOT NULL |
+| `estado` | VARCHAR(30) | NOT NULL |
+| `fecha_creacion` | TIMESTAMP | NOT NULL |
+| `id_usuario_creador` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+
+Tipos previstos: NOTICIA, COMUNICADO, ANUNCIO y RESULTADO. Estados previstos: BORRADOR, PENDIENTE_APROBACION, PUBLICADA y ARCHIVADA. La fase es opcional para publicaciones generales.
+
+### 3.40. VERSION_PUBLICACION
+
+| Campo | Tipo | Restricciones |
+|---|---|---|
+| `id_version` | BIGINT | PK |
+| `id_publicacion` | BIGINT | FK → PUBLICACION(id_publicacion), NOT NULL |
+| `numero_version` | INT | NOT NULL |
+| `contenido` | TEXT | NOT NULL |
+| `fecha_creacion` | TIMESTAMP | NOT NULL |
+| `id_usuario_creador` | BIGINT | FK → USUARIO(id_usuario), NOT NULL |
+| `id_usuario_aprobador` | BIGINT | FK → USUARIO(id_usuario), opcional |
+| `fecha_aprobacion` | TIMESTAMP | Opcional |
+| `estado` | VARCHAR(30) | NOT NULL |
+
+**Restricciones:** `UNIQUE(id_publicacion, numero_version)` y `numero_version > 0`. Cada modificación genera una nueva versión. El creador y aprobador pueden ser la misma persona si dispone de permisos de administrador. La primera versión se crea automáticamente al registrar la publicación.
+
+---
+
+## 4. Resumen de tablas y relaciones N:M
+
+El modelo contiene 40 tablas, distribuidas en nueve bloques.
+
+| Bloque | Tablas | Número |
+|---|---|---:|
+| 1. Ediciones, agrupaciones, personas y repertorio | EDICION, AGRUPACION, PERSONA, PARTICIPACION, AUTORIA, CONTINUIDAD_HISTORICA, REPERTORIO, COMPOSICION | 8 |
+| 2. Usuarios, roles, entidades e inscripciones | USUARIO, ROL, USUARIO_ROL, ENTIDAD, USUARIO_ENTIDAD, INSCRIPCION, HISTORIAL_INSCRIPCION | 7 |
+| 3. Participaciones, autoría y continuidad histórica | TIPO_PARTICIPACION, DETALLE_PARTICIPACION, HISTORIAL_PARTICIPACION | 3 |
+| 4. Fases, sesiones, actuaciones y jurado | FASE, SESION, ACTUACION, JURADO, MIEMBRO_JURADO | 5 |
+| 5. Puntuaciones y clasificaciones | CRITERIO_PUNTUACION, PUNTUACION, DETALLE_PUNTUACION, PARAMETRO_CLASIFICACION, CLASIFICACION | 5 |
+| 6. Sorteos, cabezas de serie, premios y reglas | SORTEO, AGRUPACION_SORTEO, CABEZA_SERIE, PREMIO, REGLA_MODALIDAD | 5 |
+| 7. Repertorio, composiciones y versiones | VERSION_COMPOSICION, COMPOSICION_ACTUACION | 2 |
+| 8. Sanciones y reclamaciones | SANCION, RECLAMACION, HISTORIAL_RECLAMACION | 3 |
+| 9. Publicaciones y comunicaciones | PUBLICACION, VERSION_PUBLICACION | 2 |
+| **Total** | | **40** |
+
+Las relaciones muchos a muchos se resuelven mediante tablas intermedias:
+
+- PERSONA ↔ AGRUPACION: PARTICIPACION.
+- USUARIO ↔ ROL: USUARIO_ROL.
+- USUARIO ↔ ENTIDAD: USUARIO_ENTIDAD.
+- ACTUACION ↔ COMPOSICION: COMPOSICION_ACTUACION.
+- SORTEO ↔ AGRUPACION: AGRUPACION_SORTEO.
+
+DETALLE_PARTICIPACION amplía cada participación con uno o varios tipos y atributos específicos.
+
+## 5. Reglas de integridad que requieren atención adicional
+
+Algunas reglas no se resuelven únicamente mediante PK, FK, UNIQUE o CHECK simples:
+
+1. **Máximo de dos autores por agrupación:** requiere lógica adicional o trigger.
+2. **Máximo un portavoz por agrupación y solo si es COMPONENTE:** requiere restricción parcial/única condicional o lógica adicional.
+3. **Condiciones de figurantes e instrumentos:** CHECK cuando solo intervengan columnas de la misma fila.
+4. **Límites de participantes por modalidad:** consultar REGLA_MODALIDAD y validar al registrar o modificar participaciones.
+5. **Coherencia de edición y modalidad:** una actuación, criterio, fase, agrupación y regla deben corresponder a combinaciones compatibles.
+6. **Permisos del jurado:** solo vocales titulares y suplentes pueden introducir puntuaciones.
+7. **Nota máxima:** la nota de DETALLE_PUNTUACION no debe superar la puntuación máxima de su criterio.
+8. **Clasificación y desempates:** deben aplicarse los parámetros y reglas vigentes de la fase, conservando las puntuaciones originales.
+9. **Cabezas de serie:** solo se permiten en preliminares; la fase debe corresponder a la edición de la agrupación.
+10. **Versión de composición:** la versión seleccionada en COMPOSICION_ACTUACION debe pertenecer a la composición indicada.
+11. **Composición interpretada:** debe pertenecer al repertorio de la agrupación que realiza la actuación.
+12. **Versiones obligatorias:** toda composición y publicación debe tener al menos una versión.
+13. **Aprobaciones:** si una versión está aprobada, deben constar aprobador y fecha; el permiso de aprobación corresponde a administradores.
+14. **Privacidad:** reclamaciones e historiales deben ser accesibles únicamente a los usuarios autorizados; los datos personales deben protegerse.
+15. **Historiales:** las operaciones relevantes deben insertar registros históricos y evitar el borrado físico de información necesaria para auditoría.
+
+## 6. Decisiones que deben revisarse antes de cerrar el diseño
+
+Durante la revisión global del equipo deben comprobarse especialmente:
+
+- Si los tipos de datos y longitudes elegidos son adecuados para el SGBD definitivo.
+- Si los atributos `modalidad`, `estado`, `tipo` y `cargo` se mantienen como texto controlado o pasan a tablas de catálogo.
+- Si los parámetros BOOLEANO se representan con columnas BOOLEAN o con valores numéricos.
+- Si la clasificación necesita guardar por separado puntuación de fase, puntuación acumulada y desglose de desempates.
+- Si los criterios de puntuación necesitan identificar también el tipo de composición o actuación al que se aplican.
+- Si CABEZA_SERIE debe vincularse además al sorteo concreto, manteniendo la limitación a preliminares.
+- Si los campos de versionado deben separar de forma más precisa letra, música y otros contenidos.
+- Si deben incorporarse restricciones compuestas para impedir referencias entre ediciones o modalidades incompatibles.
+
+Estas cuestiones no deben resolverse silenciosamente: requieren acuerdo del equipo y, cuando proceda, contraste con las bases oficiales del COAC.
+
+## 7. Estado del trabajo
+
+- [x] Transformación inicial de las 40 entidades en tablas.
+- [x] Definición inicial de claves primarias.
+- [x] Definición inicial de claves foráneas.
+- [x] Resolución de relaciones muchos a muchos.
+- [x] Documentación inicial de restricciones de unicidad e integridad.
+- [ ] Revisión global de coherencia.
+- [ ] Validación del modelo por el equipo.
+- [ ] Cierre del Issue #30.
+- [ ] Diseño físico y posterior implementación de la base de datos.
+
+**No se deben crear todavía entidades JPA, repositorios ni migraciones a partir de este borrador.** Primero debe revisarse y aprobarse el modelo relacional completo.

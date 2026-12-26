@@ -950,6 +950,17 @@ Se acuerda establecer para `USUARIO_ENTIDAD` la siguiente restricción:
 
 La coherencia se garantizará mediante una restricción CHECK equivalente a `fecha_fin IS NULL OR fecha_fin >= fecha_inicio`, además de la obligatoriedad de `fecha_inicio`.
 
+
+## 40. Auditoría: fechas de los miembros del jurado
+
+Se acuerda establecer para `MIEMBRO_JURADO` la siguiente restricción:
+
+- `fecha_inicio` será obligatoria.
+- `fecha_fin` podrá ser NULL mientras la pertenencia al jurado siga vigente.
+- Si `fecha_fin` tiene valor, deberá ser igual o posterior a `fecha_inicio`.
+
+La coherencia se garantizará mediante una restricción CHECK equivalente a `fecha_fin IS NULL OR fecha_fin >= fecha_inicio`, además de la obligatoriedad de `fecha_inicio`.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

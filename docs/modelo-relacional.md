@@ -762,6 +762,19 @@ Se confirma que todos los miembros del jurado pueden evaluar las agrupaciones, p
 
 La aplicación comprobará el cargo del miembro del jurado antes de crear o modificar una `PUNTUACION`. Esta regla requiere validación de permisos en la lógica de negocio o un mecanismo específico del SGBD.
 
+
+## 23. Integridad de los sorteos y agrupaciones participantes
+
+Se confirman las siguientes reglas:
+
+1. Cada `SORTEO` pertenece a una única `FASE`.
+2. Un sorteo puede incluir varias agrupaciones mediante `AGRUPACION_SORTEO`.
+3. Una agrupación no puede aparecer más de una vez en el mismo sorteo, garantizado por la PK compuesta (`id_sorteo`, `id_agrupacion`).
+4. Una agrupación puede participar en distintos sorteos de una misma edición, siempre que las reglas del concurso lo permitan.
+5. La agrupación incluida en un sorteo debe pertenecer a la misma edición que la fase a la que pertenece dicho sorteo.
+
+La última regla requiere una comprobación de coherencia entre la edición de `AGRUPACION` y la edición de `FASE`, mediante restricciones compuestas o lógica de negocio, según el diseño físico definitivo.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

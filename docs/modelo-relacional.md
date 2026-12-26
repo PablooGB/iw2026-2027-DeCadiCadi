@@ -620,6 +620,22 @@ Durante la revisión global del equipo deben comprobarse especialmente:
 
 Estas cuestiones no deben resolverse silenciosamente: requieren acuerdo del equipo y, cuando proceda, contraste con las bases oficiales del COAC.
 
+
+## 8. Restricciones de coherencia entre ediciones
+
+Se acuerda reforzar la integridad referencial para impedir que una agrupación de una edición quede relacionada con fases o sesiones de otra edición. La FK simple hacia cada tabla no basta para garantizar esta coherencia.
+
+La solución lógica propuesta es declarar claves candidatas compuestas y utilizar claves foráneas compuestas:
+
+- **AGRUPACION:** declarar `UNIQUE(id_agrupacion, anio)` además de su PK actual.
+- **FASE:** declarar `UNIQUE(id_fase, anio)` además de su PK actual.
+- **ACTUACION:** incorporar o exponer el año de edición mediante una relación compuesta que garantice que la agrupación y la fase de la sesión pertenecen al mismo año. Una alternativa es añadir `anio` a ACTUACION y establecer FKs compuestas (`id_agrupacion, anio`) → AGRUPACION y (`id_fase, anio`) → FASE; para ello ACTUACION también deberá disponer de `id_fase` o derivarlo mediante una estructura equivalente. Se debe elegir una única implementación al preparar el esquema físico.
+- **PUBLICACION:** cuando `id_fase` no sea NULL, la fase indicada debe pertenecer al mismo `anio` de la publicación. Se propone una FK compuesta (`id_fase, anio`) → FASE(`id_fase, anio`).
+- **CABEZA_SERIE:** la agrupación y la fase deben pertenecer a la misma edición. Se propone incorporar el año como columna de coherencia o utilizar FKs compuestas equivalentes. Además, debe comprobarse que la fase sea la de preliminares.
+- **CRITERIO_PUNTUACION:** al registrar el detalle de una puntuación, el criterio debe corresponder al año y modalidad de la agrupación que realiza la actuación. Esta regla necesita propagar o consultar la edición y modalidad a través de ACTUACION/AGRUPACION y validarse mediante restricciones compuestas o lógica transaccional.
+
+Estas restricciones deben diseñarse sin duplicar datos innecesariamente. Antes de generar SQL se comprobará qué columnas deben incorporarse a las tablas intermedias y qué claves candidatas son necesarias para que las FKs compuestas sean válidas en el SGBD elegido.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

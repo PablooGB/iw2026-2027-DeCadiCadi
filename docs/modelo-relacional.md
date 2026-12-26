@@ -730,6 +730,17 @@ Se confirma que una persona autora se registra una sola vez por agrupación, aun
 
 El máximo de dos personas autoras se cuenta por personas distintas, no por funciones de autoría. Una persona autora no necesita estar registrada como participante o componente de la agrupación; por tanto, `AUTORIA` no tendrá una FK hacia `PARTICIPACION`.
 
+
+## 19. Restricciones de portavoces
+
+Se confirma que `es_portavoz` se mantiene como atributo de `DETALLE_PARTICIPACION`, no como un tipo de participación independiente. Se aplican estas reglas:
+
+- Solo un registro cuyo tipo sea `COMPONENTE` puede tener `es_portavoz = TRUE`.
+- Cada agrupación puede tener como máximo un portavoz.
+- Una persona solo puede ser portavoz si tiene una participación como componente en esa agrupación.
+
+La aplicación deberá validar estas condiciones al crear o modificar detalles de participación. En el diseño físico podrán añadirse restricciones condicionales o índices únicos parciales si el SGBD los admite.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

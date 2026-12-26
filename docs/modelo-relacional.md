@@ -692,6 +692,16 @@ Se acuerda permitir empates en las posiciones de `CLASIFICACION`. Por tanto, no 
 
 Se mantiene `UNIQUE(id_fase, id_agrupacion)` para impedir más de una clasificación de la misma agrupación en una fase. Los criterios de desempate se aplicarán conforme a las bases correspondientes y deberán validarse para cada edición.
 
+
+## 15. Estados de publicaciones y versiones
+
+Se acuerda mantener el atributo `estado` tanto en `PUBLICACION` como en `VERSION_PUBLICACION`, con responsabilidades diferenciadas:
+
+- `PUBLICACION.estado` representa el estado general de la publicación, por ejemplo BORRADOR, PUBLICADA o ARCHIVADA.
+- `VERSION_PUBLICACION.estado` representa el estado del ciclo de aprobación de cada versión, por ejemplo BORRADOR, PENDIENTE_APROBACION, APROBADA o RECHAZADA.
+
+La aplicación deberá mantener la coherencia entre ambos estados y determinar qué versión aprobada se muestra públicamente. Las versiones anteriores se conservan para mantener la trazabilidad.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

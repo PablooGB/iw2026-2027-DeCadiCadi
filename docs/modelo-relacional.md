@@ -1002,6 +1002,13 @@ Se acuerda mantener la estructura de `PREMIO` y establecer estas reglas:
 
 La obligatoriedad de los campos se reflejará mediante `NOT NULL` y el importe se validará mediante un CHECK equivalente a `importe IS NULL OR importe >= 0`.
 
+
+## 45. Cierre de la auditoría global
+
+El equipo ha revisado y aprobado las comprobaciones finales propuestas para los puntos 19 a 29: autoría, publicaciones y versiones, versiones de composiciones, puntuaciones y detalles, jurado, repertorios y composiciones, cabezas de serie, sorteos, clasificaciones, sanciones y reclamaciones, y revisión documental final.
+
+No se han solicitado cambios adicionales en esas comprobaciones. Se considera completada la auditoría global de coherencia del modelo relacional a nivel de diseño. Queda pendiente la validación del documento por el equipo y, posteriormente, el cierre del Issue #30. El diseño físico y la implementación de la base de datos quedan fuera de este cierre.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.
@@ -1009,7 +1016,7 @@ La obligatoriedad de los campos se reflejará mediante `NOT NULL` y el importe s
 - [x] Definición inicial de claves foráneas.
 - [x] Resolución de relaciones muchos a muchos.
 - [x] Documentación inicial de restricciones de unicidad e integridad.
-- [ ] Revisión global de coherencia.
+- [x] Revisión global de coherencia y aprobación de las comprobaciones finales (puntos 19–29).
 - [ ] Validación del modelo por el equipo.
 - [ ] Cierre del Issue #30.
 - [ ] Diseño físico y posterior implementación de la base de datos.

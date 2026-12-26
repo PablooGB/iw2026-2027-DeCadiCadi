@@ -748,6 +748,13 @@ Se confirma que cada agrupación tendrá como máximo una inscripción, mantenie
 
 Cada cambio relevante —incluidas correcciones, reenvíos y cambios de estado— deberá generar un registro en `HISTORIAL_INSCRIPCION`, conservando los datos anteriores y nuevos cuando corresponda.
 
+
+## 21. Integridad de los miembros del jurado
+
+Se confirma que una persona puede formar parte de jurados de distintas ediciones, pero solo una vez dentro del mismo jurado. Se mantiene `UNIQUE(id_jurado, id_persona)` en `MIEMBRO_JURADO`. Como cada edición tiene un único jurado, esta restricción impide que la misma persona aparezca duplicada en el jurado de una edición y permite su participación en ediciones diferentes.
+
+Los cargos se mantienen como valores controlados (`PRESIDENCIA`, `SECRETARIA`, `VOCAL_TITULAR` y `VOCAL_SUPLENTE`). La validez de las fechas de inicio y fin, así como la asignación de cargos permitida por las reglas del concurso, deberá validarse en la aplicación.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

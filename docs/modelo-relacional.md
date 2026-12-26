@@ -884,6 +884,17 @@ Se acuerda mantener `valor DECIMAL(10,2)` en `PARAMETRO_CLASIFICACION` para todo
 
 La validación de los datos deberá exigir que, para parámetros de tipo `BOOLEANO`, el valor sea exclusivamente 0 o 1. Para los demás tipos se aplicarán las validaciones correspondientes a su naturaleza.
 
+
+## 34. Auditoría: fechas de sesiones dentro de su fase
+
+Se acuerda validar que la fecha de cada `SESION` esté dentro del periodo definido para su `FASE`:
+
+- Si la fase tiene `fecha_inicio`, la fecha de la sesión no podrá ser anterior.
+- Si la fase tiene `fecha_fin`, la fecha de la sesión no podrá ser posterior.
+- Si alguno de esos límites no está definido, no se aplicará la comprobación para ese extremo.
+
+La validación se realizará al crear o modificar sesiones y también al modificar las fechas de una fase, para evitar que un cambio posterior deje sesiones fuera del periodo permitido.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

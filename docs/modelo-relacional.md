@@ -973,6 +973,15 @@ Se acuerda establecer para `AGRUPACION_SORTEO` las siguientes reglas:
 
 Las dos restricciones de positividad se implementarán mediante CHECK. La unicidad de `orden_resultante` se implementará mediante un índice único filtrado/parcial cuando el SGBD lo soporte, o mediante un mecanismo equivalente.
 
+
+## 42. Auditoría: horario obligatorio de las sesiones
+
+Se acuerda que todas las sesiones tendrán una hora de inicio y una hora de finalización, ambas obligatorias (`NOT NULL`). No se admitirán sesiones sin horario informado, aunque el horario todavía no sea definitivo; deberá completarse antes de registrar la sesión.
+
+Cada sesión tiene un horario general compartido por todas las actuaciones que contiene. Las horas `hora_prevista` y `hora_real` de `ACTUACION` siguen representando el horario particular de cada actuación.
+
+El horario de una sesión puede extenderse después de medianoche. Por tanto, una `hora_fin` menor que `hora_inicio` se interpretará como finalización en el día siguiente a la fecha de `SESION`; no se aplicará una regla simple que exija `hora_fin > hora_inicio` comparando únicamente los valores TIME.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

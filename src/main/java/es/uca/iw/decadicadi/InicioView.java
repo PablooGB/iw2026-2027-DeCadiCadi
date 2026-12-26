@@ -1,6 +1,7 @@
 
 package es.uca.iw.decadicadi;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -13,6 +14,7 @@ import com.vaadin.flow.router.Route;
 import es.uca.iw.decadicadi.view.MainLayout;
 
 @Route(value = "", layout = MainLayout.class)
+@AnonymousAllowed
 public class InicioView extends VerticalLayout {
 
     public InicioView() {

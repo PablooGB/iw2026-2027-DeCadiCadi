@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
@@ -18,6 +19,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 
 @Route(value = "agrupaciones", layout = MainLayout.class)
 @PageTitle("Agrupaciones | DeCadiCadi")
+@AnonymousAllowed
 public class AgrupacionesView extends VerticalLayout {
 
     // Lista que posteriormente obtendremos de la base de datos.

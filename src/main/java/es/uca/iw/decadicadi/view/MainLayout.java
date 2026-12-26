@@ -1,7 +1,11 @@
 
 package es.uca.iw.decadicadi.view;
 
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
@@ -10,9 +14,10 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.router.PageTitle;
 
+@AnonymousAllowed
 public class MainLayout extends AppLayout {
 
-    public MainLayout() {
+    public MainLayout(AuthenticationContext sesion) {
 
         // Cabecera
         DrawerToggle toggle = new DrawerToggle();
@@ -35,6 +40,14 @@ public class MainLayout extends AppLayout {
         );
         header.setWidthFull();
         header.setPadding(true);
+
+        // Iniciar o cerrar sesión según el estado actual
+        if (sesion.isAuthenticated()) {
+            header.add(new Button("Cerrar sesión", event -> sesion.logout()));
+        } else {
+            header.add(new Anchor("login", "Iniciar sesión"));
+        }
+        header.expand(subtitle);
 
         addToNavbar(header);
 

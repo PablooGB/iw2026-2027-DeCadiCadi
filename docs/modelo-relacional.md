@@ -755,6 +755,13 @@ Se confirma que una persona puede formar parte de jurados de distintas ediciones
 
 Los cargos se mantienen como valores controlados (`PRESIDENCIA`, `SECRETARIA`, `VOCAL_TITULAR` y `VOCAL_SUPLENTE`). La validez de las fechas de inicio y fin, así como la asignación de cargos permitida por las reglas del concurso, deberá validarse en la aplicación.
 
+
+## 22. Permisos para introducir puntuaciones
+
+Se confirma que todos los miembros del jurado pueden evaluar las agrupaciones, pero solo los miembros con cargo `VOCAL_TITULAR` o `VOCAL_SUPLENTE` pueden introducir puntuaciones en el sistema. Los cargos `PRESIDENCIA` y `SECRETARIA` no pueden registrar puntuaciones.
+
+La aplicación comprobará el cargo del miembro del jurado antes de crear o modificar una `PUNTUACION`. Esta regla requiere validación de permisos en la lógica de negocio o un mecanismo específico del SGBD.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

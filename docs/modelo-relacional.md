@@ -663,7 +663,7 @@ De este modo, si una composición cambia entre fases, las actuaciones anteriores
 
 No se incorpora una tabla independiente `HISTORIAL_PUNTUACION` en esta fase del diseño. Se mantiene una única puntuación por vocal y actuación, garantizada por `UNIQUE(id_miembro_jurado, id_actuacion)`.
 
-Se permitirá modificar una puntuación durante un periodo corto y limitado después de su creación o envío. Una vez finalizado ese plazo, la puntuación quedará bloqueada y no podrá modificarse mediante el flujo ordinario. La duración exacta del plazo y si se cuenta desde la creación o desde el envío quedan pendientes de concretar con el equipo y las reglas del concurso. La aplicación deberá controlar el plazo y los permisos; no se añade por ahora una tabla de historial específica.
+Se permitirá modificar una puntuación durante un periodo corto y limitado después de su creación o envío. Una vez finalizado ese plazo, la puntuación quedará bloqueada y no podrá modificarse mediante el flujo ordinario. El plazo acordado es de **10 minutos desde el envío** de la puntuación. La aplicación deberá controlar el plazo y los permisos; no se añade por ahora una tabla de historial específica.
 
 ## 7. Estado del trabajo
 

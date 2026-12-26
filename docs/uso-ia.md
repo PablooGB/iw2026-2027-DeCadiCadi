@@ -36,6 +36,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Añadir el botón de inicio y cierre de sesión y permitir el acceso público a las vistas existentes.
 * Generar las pruebas de inicio de sesión.
 * Resolver dudas sobre Git al incorporar los cambios.
+* Generar el registro, la administración de usuarios, el control de acceso por roles, sus pruebas y docs/usuarios.md.
 
 Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
 

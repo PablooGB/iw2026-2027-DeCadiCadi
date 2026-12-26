@@ -859,6 +859,21 @@ También se comprobará que `nota` sea mayor o igual que cero y menor o igual qu
 
 Estas comprobaciones se realizarán dentro de la transacción que registra o modifica el detalle de puntuación.
 
+
+## 32. Auditoría: fecha de envío y plazo de modificación de puntuaciones
+
+Se acuerda añadir `fecha_envio TIMESTAMP` a `PUNTUACION`, permitiendo distinguir la creación de la puntuación de su envío definitivo.
+
+Reglas:
+
+1. Mientras la puntuación esté en estado `BORRADOR`, `fecha_envio` será NULL.
+2. Al enviarse, se registrará la fecha y hora en `fecha_envio`.
+3. La puntuación podrá modificarse durante los diez minutos posteriores a ese envío.
+4. Transcurrido ese plazo, la puntuación quedará bloqueada.
+5. Una rectificación realizada dentro del plazo conservará la fecha original de envío; no reiniciará el cómputo de los diez minutos.
+
+La aplicación deberá controlar la transición de estados y el plazo de modificación, impidiendo cambios una vez vencido. La fecha de envío se establecerá en el momento de la transición a `ENVIADA`.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

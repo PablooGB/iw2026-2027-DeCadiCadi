@@ -961,6 +961,18 @@ Se acuerda establecer para `MIEMBRO_JURADO` la siguiente restricción:
 
 La coherencia se garantizará mediante una restricción CHECK equivalente a `fecha_fin IS NULL OR fecha_fin >= fecha_inicio`, además de la obligatoriedad de `fecha_inicio`.
 
+
+## 41. Auditoría: restricciones de los resultados de sorteos
+
+Se acuerda establecer para `AGRUPACION_SORTEO` las siguientes reglas:
+
+1. `numero_extraido`, si tiene valor, deberá ser mayor que cero.
+2. `orden_resultante`, si tiene valor, deberá ser mayor que cero.
+3. No podrá repetirse un mismo `orden_resultante` dentro de un sorteo. La unicidad se aplicará a los valores no NULL.
+4. Se permiten varios sorteos en una misma fase, siempre que las reglas configuradas para la edición lo permitan.
+
+Las dos restricciones de positividad se implementarán mediante CHECK. La unicidad de `orden_resultante` se implementará mediante un índice único filtrado/parcial cuando el SGBD lo soporte, o mediante un mecanismo equivalente.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

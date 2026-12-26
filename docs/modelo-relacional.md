@@ -928,6 +928,17 @@ Se acuerda establecer las siguientes reglas para `INSCRIPCION`:
 
 La aplicación validará estas condiciones al crear o cambiar el estado de una inscripción. La fecha de validación corresponderá a la decisión de aceptación o rechazo.
 
+
+## 38. Auditoría: coherencia del estado de las reclamaciones
+
+Se acuerda establecer las siguientes reglas para `RECLAMACION`:
+
+- `PENDIENTE` y `EN_REVISION`: `resolucion`, `fecha_resolucion` e `id_usuario_resolutor` deben ser NULL.
+- `ACEPTADA` y `RECHAZADA`: `resolucion`, `fecha_resolucion` e `id_usuario_resolutor` deben estar informados.
+- Solo un usuario con permisos de administrador podrá resolver una reclamación.
+
+La aplicación controlará las transiciones de estado y los permisos. Al resolver la reclamación registrará la resolución, la fecha y el usuario responsable.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

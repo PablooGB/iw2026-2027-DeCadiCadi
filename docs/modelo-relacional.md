@@ -833,6 +833,19 @@ En `VERSION_COMPOSICION` se declarará `UNIQUE(id_composicion, id_version)`. En 
 
 Así no podrá registrarse una actuación que relacione una composición con la versión de otra composición.
 
+
+## 30. Auditoría: composición del repertorio de la agrupación actuante
+
+Se confirma que cada agrupación tiene su propio repertorio y que una actuación solo puede incluir composiciones pertenecientes al repertorio de la agrupación que realiza dicha actuación.
+
+Se mantienen las tablas `REPERTORIO`, `COMPOSICION` y `COMPOSICION_ACTUACION`. Al registrar una composición en una actuación, la aplicación deberá comprobar que:
+
+1. La actuación corresponde a una agrupación.
+2. La composición pertenece a un repertorio.
+3. Ese repertorio pertenece a la misma agrupación que realiza la actuación.
+
+La comprobación se hará en la lógica de negocio dentro de la transacción de registro, o mediante restricciones compuestas equivalentes en el diseño físico. No se permitirá incluir en una actuación composiciones del repertorio de otra agrupación.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

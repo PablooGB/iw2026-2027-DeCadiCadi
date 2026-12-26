@@ -37,6 +37,9 @@ El diseño se ha organizado en nueve bloques para mantener la misma estructura u
 | Campo | Tipo | Restricciones |
 |---|---|---|
 | `anio` | INT | PK |
+| `denominacion` | VARCHAR(100) | NOT NULL |
+| `estado` | VARCHAR(30) | NOT NULL |
+| `version` | BIGINT | Control de concurrencia |
 
 El año identifica de forma natural una edición del concurso.
 

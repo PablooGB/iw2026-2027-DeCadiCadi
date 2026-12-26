@@ -3,7 +3,6 @@ package es.uca.iw.decadicadi.modalidad;
 import java.util.List;
 
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -11,7 +10,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -37,16 +36,15 @@ public class ReglasView extends VerticalLayout {
         edicion.addValueChangeListener(e -> actualizarTabla());
 
         tabla.addColumn(r -> r.getModalidad().texto()).setHeader("Modalidad");
-        tabla.addColumn(ReglaModalidad::getMinComponentes).setHeader("Mínimo");
-        tabla.addColumn(ReglaModalidad::getMaxComponentes).setHeader("Máximo");
-        tabla.addColumn(ReglaModalidad::getMaxFigurantes).setHeader("Figurantes");
-        tabla.addColumn(r -> r.isConCuartos() ? "Sí" : "No").setHeader("Cuartos");
+        tabla.addColumn(ReglaModalidad::getNombre).setHeader("Regla").setAutoWidth(true);
+        tabla.addColumn(ReglaModalidad::getValor).setHeader("Valor");
+        tabla.addColumn(ReglaModalidad::getTipoValor).setHeader("Tipo");
         tabla.addComponentColumn(r -> new Button("Editar", e -> abrir(r)));
-        tabla.setEmptyStateText("Elige una edición y configura sus modalidades.");
+        tabla.setEmptyStateText("Elige una edición y añade sus reglas.");
 
         setSizeFull();
         add(new H1("Modalidades y reglas"), edicion,
-                new Button("Configurar modalidad", e -> abrir(null)), tabla);
+                new Button("Nueva regla", e -> abrir(null)), tabla);
     }
 
     private void abrir(ReglaModalidad regla) {
@@ -57,39 +55,35 @@ public class ReglasView extends VerticalLayout {
         ComboBox<Modalidad> modalidad = new ComboBox<>("Modalidad");
         modalidad.setItems(Modalidad.values());
         modalidad.setItemLabelGenerator(Modalidad::texto);
-        IntegerField min = new IntegerField("Mínimo de componentes");
-        IntegerField max = new IntegerField("Máximo de componentes");
-        IntegerField figurantes = new IntegerField("Máximo de figurantes");
-        figurantes.setValue(0);
-        Checkbox cuartos = new Checkbox("Pasa por cuartos");
+        TextField nombre = new TextField("Nombre de la regla");
+        TextField descripcion = new TextField("Descripción (opcional)");
+        TextField valor = new TextField("Valor");
+        valor.setHelperText("Booleano: true o false. Decimales con punto.");
+        ComboBox<TipoValor> tipo = new ComboBox<>("Tipo de valor");
+        tipo.setItems(TipoValor.values());
+        tipo.setValue(TipoValor.NUMERICO);
 
         if (regla != null) {
             modalidad.setValue(regla.getModalidad());
-            modalidad.setReadOnly(true);
-            min.setValue(regla.getMinComponentes());
-            max.setValue(regla.getMaxComponentes());
-            figurantes.setValue(regla.getMaxFigurantes());
-            cuartos.setValue(regla.isConCuartos());
+            nombre.setValue(regla.getNombre());
+            descripcion.setValue(
+                    regla.getDescripcion() == null ? "" : regla.getDescripcion());
+            valor.setValue(regla.getValor());
+            tipo.setValue(regla.getTipoValor());
         }
 
         Dialog dialogo = new Dialog();
-        dialogo.setHeaderTitle("Reglas de la modalidad");
-        dialogo.add(new FormLayout(modalidad, min, max, figurantes, cuartos));
+        dialogo.setHeaderTitle(regla == null ? "Nueva regla" : "Editar regla");
+        dialogo.add(new FormLayout(modalidad, nombre, descripcion, valor, tipo));
 
         Button guardar = new Button("Guardar", event -> {
-            // En un alta no se debe sobrescribir una regla ya configurada
-            boolean repetida = regla == null && servicio.listar(edicion.getValue().getAnio())
-                    .stream().anyMatch(r -> r.getModalidad() == modalidad.getValue());
-            if (repetida) {
-                Notification.show("Esa modalidad ya está configurada: usa Editar");
-                return;
-            }
             try {
-                servicio.configurar(edicion.getValue().getAnio(), modalidad.getValue(),
-                        min.getValue(), max.getValue(), figurantes.getValue(), cuartos.getValue());
+                servicio.guardar(regla == null ? null : regla.getId(),
+                        edicion.getValue().getAnio(), modalidad.getValue(), nombre.getValue(),
+                        descripcion.getValue(), valor.getValue(), tipo.getValue());
                 dialogo.close();
                 actualizarTabla();
-                Notification.show("Reglas guardadas");
+                Notification.show("Regla guardada");
             } catch (ReglaException e) {
                 Notification.show(e.getMessage());
             }

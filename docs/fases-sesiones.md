@@ -1,7 +1,8 @@
 # Fases y sesiones (issue 38)
 
-El administrador las gestiona en `/fases`.
+El administrador las gestiona en `/fases`, según el modelo relacional.
 
-- Cada fase pertenece a una edición y su tipo no se repite dentro de ella.
-- Cada sesión pertenece a una fase y tiene fecha, hora y lugar. No se repite la hora en una fase.
-- Pendiente: calendario público y regla de los cuartetos (sin cuartos), que depende de la issue 50.
+- Fase: nombre y orden únicos por edición; fechas opcionales.
+- Sesión: nombre único por fase, fecha, horas de inicio y fin obligatorias y lugar opcional.
+- La sesión debe caer dentro de las fechas de su fase. Puede terminar de madrugada.
+- Pendiente: calendario público.

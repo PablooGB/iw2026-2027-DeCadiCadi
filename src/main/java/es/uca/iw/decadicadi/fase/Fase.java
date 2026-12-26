@@ -1,14 +1,12 @@
 package es.uca.iw.decadicadi.fase;
 
-import java.util.UUID;
-
-import org.hibernate.annotations.UuidGenerator;
+import java.time.LocalDate;
 
 import es.uca.iw.decadicadi.edicion.Edicion;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -16,34 +14,44 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "fase", uniqueConstraints = @UniqueConstraint(columnNames = { "edicion_anio", "tipo" }))
+@Table(name = "fase", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "anio", "nombre" }),
+        @UniqueConstraint(columnNames = { "anio", "orden" }) })
 public class Fase {
 
     @Id
-    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_fase")
+    private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "edicion_anio", nullable = false)
+    @JoinColumn(name = "anio", nullable = false)
     private Edicion edicion;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private TipoFase tipo;
+    @Column(nullable = false, length = 50)
+    private String nombre;
+
+    @Column(nullable = false)
+    private int orden;
+
+    private LocalDate fechaInicio;
+    private LocalDate fechaFin;
 
     protected Fase() {
     }
 
-    public Fase(Edicion edicion, TipoFase tipo) {
+    Fase(Edicion edicion) {
         this.edicion = edicion;
-        this.tipo = tipo;
     }
 
-    public void cambiarTipo(TipoFase tipo) {
-        this.tipo = tipo;
+    void cambiarDatos(String nombre, int orden, LocalDate fechaInicio, LocalDate fechaFin) {
+        this.nombre = nombre;
+        this.orden = orden;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
@@ -51,7 +59,19 @@ public class Fase {
         return edicion;
     }
 
-    public TipoFase getTipo() {
-        return tipo;
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getOrden() {
+        return orden;
+    }
+
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public LocalDate getFechaFin() {
+        return fechaFin;
     }
 }

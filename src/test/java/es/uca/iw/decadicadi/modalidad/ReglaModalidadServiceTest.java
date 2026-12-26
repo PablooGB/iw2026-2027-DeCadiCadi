@@ -22,29 +22,28 @@ class ReglaModalidadServiceTest {
 
     @Test
     @WithMockUser(roles = "ADMINISTRADOR")
-    void cadaEdicionTieneUnaSolaReglaPorModalidad() {
-        ediciones.crear(2026, "COAC 2026", EstadoEdicion.FINALIZADA);
+    void guardaYModificaReglas() {
         ediciones.crear(2027, "COAC 2027", EstadoEdicion.EN_PREPARACION);
-        servicio.configurar(2026, Modalidad.CORO, 1, 10, 0, true);
-        servicio.configurar(2027, Modalidad.CORO, 1, 10, 0, true);
+        Long id = servicio.guardar(null, 2027, Modalidad.CORO, "Máximo de cantantes",
+                null, "35", TipoValor.NUMERICO).getId();
 
-        servicio.configurar(2027, Modalidad.CORO, 2, 20, 1, false);
+        servicio.guardar(id, 2027, Modalidad.CORO, "Máximo de cantantes",
+                null, "36", TipoValor.NUMERICO);
 
-        assertThat(servicio.listar(2027)).extracting(ReglaModalidad::getMaxComponentes)
-                .containsExactly(20);
-        assertThat(servicio.listar(2026)).extracting(ReglaModalidad::getMaxComponentes)
-                .containsExactly(10);
+        assertThat(servicio.listar(2027)).extracting(ReglaModalidad::getValor)
+                .containsExactly("36");
     }
 
     @Test
     @WithMockUser(roles = "ADMINISTRADOR")
-    void rechazaReglasIncoherentes() {
+    void rechazaRepetidasYValoresNoValidos() {
         ediciones.crear(2027, "COAC 2027", EstadoEdicion.EN_PREPARACION);
+        servicio.guardar(null, 2027, Modalidad.CORO, "Cuartos", null, "true", TipoValor.BOOLEANO);
 
-        assertThatThrownBy(() -> servicio.configurar(2027, Modalidad.CORO, 10, 5, 0, true))
-                .isInstanceOf(ReglaException.class);
-        assertThatThrownBy(() -> servicio.configurar(2027, Modalidad.CUARTETO, 1, 5, 0, true))
-                .isInstanceOf(ReglaException.class);
+        assertThatThrownBy(() -> servicio.guardar(null, 2027, Modalidad.CORO, "Cuartos",
+                null, "false", TipoValor.BOOLEANO)).isInstanceOf(ReglaException.class);
+        assertThatThrownBy(() -> servicio.guardar(null, 2027, Modalidad.CORO, "Mínimo",
+                null, "diez", TipoValor.NUMERICO)).isInstanceOf(ReglaException.class);
     }
 
     @Test

@@ -3,7 +3,8 @@ package es.uca.iw.decadicadi.fase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,40 +20,39 @@ import es.uca.iw.decadicadi.edicion.EstadoEdicion;
 @Transactional
 class FaseServiceTest {
 
-    private static final LocalDateTime INICIO = LocalDateTime.of(2027, 1, 20, 20, 0);
+    private static final LocalDate DIA = LocalDate.of(2027, 1, 20);
+    private static final LocalTime TARDE = LocalTime.of(20, 0);
+    private static final LocalTime NOCHE = LocalTime.of(1, 0);
 
     @Autowired FaseService servicio;
     @Autowired EdicionService ediciones;
 
     @Test
     @WithMockUser(roles = "ADMINISTRADOR")
-    void creaFasesOrdenadasYSusSesiones() {
+    void creaFasesOrdenadasYSesionesQueAcabanDeMadrugada() {
         ediciones.crear(2027, "COAC 2027", EstadoEdicion.EN_PREPARACION);
-        servicio.crearFase(2027, TipoFase.FINAL);
-        Fase primera = servicio.crearFase(2027, TipoFase.CLASIFICATORIA);
-        Sesion sesion = servicio.crearSesion(primera.getId(), INICIO, "Gran Teatro Falla");
+        servicio.guardarFase(null, 2027, "Final", 2, null, null);
+        Fase primera = servicio.guardarFase(null, 2027, "Clasificatoria", 1, DIA, DIA);
 
-        servicio.actualizarSesion(sesion.getId(), INICIO.plusDays(1), "Gran Teatro Falla");
+        servicio.guardarSesion(null, primera.getId(), "Sesión 1", DIA, TARDE, NOCHE, null);
 
-        assertThat(servicio.listarFases(2027)).extracting(Fase::getTipo)
-                .containsExactly(TipoFase.CLASIFICATORIA, TipoFase.FINAL);
-        assertThat(servicio.listarSesiones(primera.getId())).extracting(Sesion::getInicio)
-                .containsExactly(INICIO.plusDays(1));
+        assertThat(servicio.listarFases(2027)).extracting(Fase::getNombre)
+                .containsExactly("Clasificatoria", "Final");
+        assertThat(servicio.listarSesiones(primera.getId())).hasSize(1);
     }
 
     @Test
     @WithMockUser(roles = "ADMINISTRADOR")
-    void rechazaFasesYSesionesRepetidas() {
+    void rechazaRepetidosYFechasFueraDeLaFase() {
         ediciones.crear(2027, "COAC 2027", EstadoEdicion.EN_PREPARACION);
-        Fase fase = servicio.crearFase(2027, TipoFase.FINAL);
-        servicio.crearSesion(fase.getId(), INICIO, "Gran Teatro Falla");
+        Long id = servicio.guardarFase(null, 2027, "Final", 1, DIA, DIA).getId();
 
-        assertThatThrownBy(() -> servicio.crearFase(2027, TipoFase.FINAL))
+        assertThatThrownBy(() -> servicio.guardarFase(null, 2027, "Final", 2, null, null))
                 .isInstanceOf(FaseException.class);
-        assertThatThrownBy(() -> servicio.crearFase(2030, TipoFase.FINAL))
-                .isInstanceOf(FaseException.class);
-        assertThatThrownBy(() -> servicio.crearSesion(fase.getId(), INICIO, "Otro"))
-                .isInstanceOf(FaseException.class);
+        assertThatThrownBy(() -> servicio.guardarSesion(null, id, "Sesión 1", DIA.plusDays(1),
+                TARDE, NOCHE, null)).isInstanceOf(FaseException.class);
+        assertThatThrownBy(() -> servicio.guardarSesion(null, id, "Sesión 1", DIA,
+                TARDE, null, null)).isInstanceOf(FaseException.class);
     }
 
     @Test

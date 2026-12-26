@@ -775,6 +775,13 @@ Se confirman las siguientes reglas:
 
 La última regla requiere una comprobación de coherencia entre la edición de `AGRUPACION` y la edición de `FASE`, mediante restricciones compuestas o lógica de negocio, según el diseño físico definitivo.
 
+
+## 24. Configuración genérica de reglas por modalidad
+
+Se confirma que `REGLA_MODALIDAD` se mantiene como una tabla genérica, configurada por edición y modalidad, sin crear columnas específicas para cada regla posible. De este modo se podrán definir condiciones como límites de componentes, condiciones de participación u otras restricciones que establezcan las bases de cada edición sin modificar el esquema relacional.
+
+Cada regla se identifica mediante `UNIQUE(anio, modalidad, nombre)` y almacena su valor junto con el tipo de valor. La aplicación interpretará y validará cada regla según su nombre y tipo, evitando asumir que todos los valores son numéricos o booleanos.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

@@ -651,6 +651,13 @@ La comprobación debe seguir esta relación:
 
 Esta regla se implementará mediante claves candidatas y foráneas compuestas si el diseño físico permite propagar los atributos necesarios sin inconsistencias; en caso contrario, se validará transaccionalmente en la lógica de negocio o mediante un mecanismo del SGBD. No se permitirá guardar una puntuación con criterios de otra edición o modalidad.
 
+
+## 10. Conservación de versiones interpretadas
+
+Se acuerda conservar todas las versiones de cada composición sin sobrescribir las anteriores. `COMPOSICION_ACTUACION` debe mantener la referencia exacta a la versión que se interpretó en cada actuación.
+
+De este modo, si una composición cambia entre fases, las actuaciones anteriores continúan vinculadas a la versión que realmente se interpretó. La versión seleccionada debe pertenecer a la composición indicada, y la composición debe pertenecer al repertorio de la agrupación que realiza la actuación. Las versiones históricas no se eliminan ni se sustituyen.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

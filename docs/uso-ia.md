@@ -40,6 +40,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Generar el workflow de integración continua (issue 24) y su documentación.
 * Generar la gestión de ediciones (issue 37), sus pruebas y docs/ediciones.md (pendiente de revisar y probar).
 * Generar la gestión de fases y sesiones (issue 38), sus pruebas y docs/fases-sesiones.md (pendiente de revisar y probar).
+* Generar las reglas por modalidad (issue 50), sus pruebas y docs/modalidades.md (pendiente de revisar y probar).
 
 Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
 

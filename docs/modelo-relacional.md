@@ -824,6 +824,15 @@ Antes de crear una actuación, la aplicación deberá comprobar que:
 
 La validación se realizará en la lógica de negocio dentro de la misma transacción que registra la actuación, o mediante un mecanismo equivalente del SGBD. No se permitirá asociar una agrupación de una edición con una sesión de otra.
 
+
+## 29. Auditoría: correspondencia entre composición y versión
+
+Se acuerda reforzar la relación entre `COMPOSICION_ACTUACION` y `VERSION_COMPOSICION` para garantizar que la versión utilizada pertenece a la composición indicada.
+
+En `VERSION_COMPOSICION` se declarará `UNIQUE(id_composicion, id_version)`. En `COMPOSICION_ACTUACION` se establecerá una FK compuesta (`id_composicion`, `id_version`) que referencie esa pareja. La FK simple de `id_version` podrá omitirse si la FK compuesta cubre la integridad necesaria.
+
+Así no podrá registrarse una actuación que relacione una composición con la versión de otra composición.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

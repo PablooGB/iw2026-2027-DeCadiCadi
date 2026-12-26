@@ -798,6 +798,19 @@ Se acuerda que, cuando un administrador apruebe una versión de una publicación
 
 Cuando se edite una publicación ya publicada, la nueva versión deberá pasar por el proceso de aprobación antes de sustituir a la versión que se muestra públicamente. Mientras tanto, la última versión aprobada seguirá siendo la visible. La aplicación deberá controlar el estado de cada versión y cuál es la versión aprobada vigente.
 
+
+## 27. Auditoría: integridad de DETALLE_PARTICIPACION
+
+Se mantiene la PK compuesta (`id_persona`, `id_agrupacion`, `id_tipo_participacion`) de `DETALLE_PARTICIPACION`, ya que permite que una persona tenga varios tipos de participación dentro de la misma agrupación.
+
+Se refuerzan las siguientes reglas:
+
+- Solo el detalle cuyo tipo sea `COMPONENTE` puede tener `es_portavoz = TRUE`.
+- Puede existir como máximo un portavoz por agrupación.
+- Si una persona tiene varios detalles de participación en una agrupación, únicamente el detalle de tipo COMPONENTE podrá ser portavoz.
+
+Estas condiciones se validarán en la lógica de negocio y, cuando el SGBD lo permita, mediante restricciones condicionales o índices únicos parciales. No se modifica la clave primaria.
+
 ## 7. Estado del trabajo
 
 - [x] Transformación inicial de las 40 entidades en tablas.

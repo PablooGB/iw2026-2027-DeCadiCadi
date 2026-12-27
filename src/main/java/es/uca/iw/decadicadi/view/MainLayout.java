@@ -64,7 +64,7 @@ public class MainLayout extends AppLayout {
         );
 
         navigation.addItem(
-                new SideNavItem("Agrupaciones", "agrupaciones")
+                new SideNavItem("Catálogo de agrupaciones", "agrupaciones")
         );
 
         navigation.addItem(
@@ -83,6 +83,9 @@ public class MainLayout extends AppLayout {
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
             navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
+            navigation.addItem(
+                new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones")
+        );
             navigation.addItem(new SideNavItem("Fases y sesiones", "fases"));
             navigation.addItem(new SideNavItem("Modalidades y reglas", "modalidades"));
             navigation.addItem(new SideNavItem("Parámetros de clasificación", "parametros"));

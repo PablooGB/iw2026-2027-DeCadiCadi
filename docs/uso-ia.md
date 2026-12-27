@@ -45,6 +45,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Generar las reglas por modalidad (issue 50), sus pruebas y docs/modalidades.md (pendiente de revisar y probar).
 * Adaptar las issues 37, 38 y 50 al modelo relacional (pendiente de revisar y probar).
 * Generar los parámetros de clasificación (issue 51) y sus pruebas (pendiente de revisar y probar).
+* Generar la gestión de publicaciones oficiales (issue 46), sus pruebas y docs/publicaciones.md (probado; pendiente de revisión por el equipo).
 
 Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
 

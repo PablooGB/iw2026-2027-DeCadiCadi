@@ -79,6 +79,8 @@ public class MainLayout extends AppLayout {
                 new SideNavItem("Resultados", "resultados")
         );
 
+        navigation.addItem(new SideNavItem("Sanciones", "sanciones-oficiales"));
+
         // Ocultar el enlace es comodidad: el acceso lo protege @RolesAllowed
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
@@ -89,6 +91,7 @@ public class MainLayout extends AppLayout {
             navigation.addItem(new SideNavItem("Fases y sesiones", "fases"));
             navigation.addItem(new SideNavItem("Modalidades y reglas", "modalidades"));
             navigation.addItem(new SideNavItem("Parámetros de clasificación", "parametros"));
+            navigation.addItem(new SideNavItem("Gestión de sanciones", "sanciones"));
         }
 
         addToDrawer(navigation);

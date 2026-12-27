@@ -13,10 +13,12 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "usuario_entidad")
 @IdClass(UsuarioEntidadId.class)
+@Check(constraints = "fecha_fin is null or fecha_fin >= fecha_inicio") 
 public class UsuarioEntidad {
 
     @Id

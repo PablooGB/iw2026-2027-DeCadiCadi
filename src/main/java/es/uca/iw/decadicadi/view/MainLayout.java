@@ -83,6 +83,7 @@ public class MainLayout extends AppLayout {
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
             navigation.addItem(new SideNavItem("Entidades", "entidades"));
+            navigation.addItem(new SideNavItem("Premios", "premios"));
             navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
             navigation.addItem(
                 new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones")

@@ -38,7 +38,8 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Resolver dudas sobre Git al incorporar los cambios.
 * Generar el registro, la administración de usuarios, el control de acceso por roles, sus pruebas y docs/usuarios.md.
 * Generar el workflow de integración continua (issue 24) y su documentación.
-* Generar la gestión de entidades y autorizaciones (issue 48), sus pruebas y docs/entidades.md (pendiente de revisar y probar).
+* Generar la gestión de entidades y autorizaciones (issue 48), sus pruebas y docs/entidades.md (probado; pendiente de revisión por el equipo).
+* Generar la gestión de premios (issue 47), sus pruebas y docs/premios.md (probado; pendiente de revisión por el equipo).
 * Generar la gestión de ediciones (issue 37), sus pruebas y docs/ediciones.md (pendiente de revisar y probar).
 * Generar la gestión de fases y sesiones (issue 38), sus pruebas y docs/fases-sesiones.md (pendiente de revisar y probar).
 * Generar las reglas por modalidad (issue 50), sus pruebas y docs/modalidades.md (pendiente de revisar y probar).

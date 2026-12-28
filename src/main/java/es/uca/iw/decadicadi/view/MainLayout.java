@@ -80,10 +80,13 @@ public class MainLayout extends AppLayout {
         );
 
         navigation.addItem(new SideNavItem("Publicaciones", "publicaciones-oficiales"));
+        navigation.addItem(new SideNavItem("Sanciones", "sanciones-oficiales"));
 
         // Ocultar el enlace es comodidad: el acceso lo protege @RolesAllowed
         if (sesion.hasRole("ADMINISTRADOR")) {
             navigation.addItem(new SideNavItem("Usuarios", "usuarios"));
+            navigation.addItem(new SideNavItem("Entidades", "entidades"));
+            navigation.addItem(new SideNavItem("Premios", "premios"));
             navigation.addItem(new SideNavItem("Ediciones", "ediciones"));
             navigation.addItem(
                 new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones")
@@ -92,6 +95,8 @@ public class MainLayout extends AppLayout {
             navigation.addItem(new SideNavItem("Modalidades y reglas", "modalidades"));
             navigation.addItem(new SideNavItem("Parámetros de clasificación", "parametros"));
             navigation.addItem(new SideNavItem("Gestión de publicaciones", "publicaciones"));
+            navigation.addItem(new SideNavItem("Gestión de sanciones", "sanciones"));
+            navigation.addItem(new SideNavItem("Repertorios", "repertorios"));
         }
 
         addToDrawer(navigation);

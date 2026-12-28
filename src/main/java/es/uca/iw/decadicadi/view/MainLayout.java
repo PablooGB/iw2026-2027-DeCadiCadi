@@ -43,6 +43,11 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Inicio", ""));
 
         menu.addItem(new SideNavItem(
+                "Edición en curso",
+                "edicion"
+        ));
+
+        menu.addItem(new SideNavItem(
                 "Agrupaciones",
                 "agrupaciones"
         ));
@@ -67,7 +72,6 @@ public class MainLayout extends AppLayout {
                 "participaciones"
         ));
 
-        // Nuevas opciones de navegación
         menu.addItem(new SideNavItem(
                 "Archivo histórico",
                 "archivo"
@@ -81,6 +85,16 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem(
                 "Resultados",
                 "resultados"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Publicaciones",
+                "publicaciones-oficiales"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Sanciones",
+                "sanciones-oficiales"
         ));
 
         // Gestión
@@ -105,8 +119,28 @@ public class MainLayout extends AppLayout {
         ));
 
         menu.addItem(new SideNavItem(
+                "Premios",
+                "premios"
+        ));
+
+        menu.addItem(new SideNavItem(
                 "Parámetros",
                 "parametros"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Gestión de publicaciones",
+                "publicaciones"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Gestión de sanciones",
+                "sanciones"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Repertorios",
+                "repertorios"
         ));
 
         // Acceso
@@ -120,6 +154,7 @@ public class MainLayout extends AppLayout {
                 "registro"
         ));
 
+        // Contenido del menú lateral
         VerticalLayout drawerContent = new VerticalLayout();
         drawerContent.setPadding(true);
         drawerContent.setSpacing(true);

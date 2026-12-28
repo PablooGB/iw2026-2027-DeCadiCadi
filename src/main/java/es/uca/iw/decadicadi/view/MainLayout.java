@@ -9,7 +9,6 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 @AnonymousAllowed
@@ -68,6 +67,22 @@ public class MainLayout extends AppLayout {
                 "participaciones"
         ));
 
+        // Nuevas opciones de navegación
+        menu.addItem(new SideNavItem(
+                "Archivo histórico",
+                "archivo"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Calendario",
+                "calendario"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Resultados",
+                "resultados"
+        ));
+
         // Gestión
         menu.addItem(new SideNavItem(
                 "Gestión de agrupaciones",
@@ -82,6 +97,11 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem(
                 "Usuarios",
                 "usuarios"
+        ));
+
+        menu.addItem(new SideNavItem(
+                "Entidades",
+                "entidades"
         ));
 
         menu.addItem(new SideNavItem(
@@ -110,6 +130,5 @@ public class MainLayout extends AppLayout {
         );
 
         addToDrawer(drawerContent);
-
     }
 }

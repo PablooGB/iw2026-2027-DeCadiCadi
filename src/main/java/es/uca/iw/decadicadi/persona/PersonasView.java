@@ -102,7 +102,8 @@ public class PersonasView extends VerticalLayout {
 
         Button guardar = new Button("Guardar", event -> {
 
-            if (nombre.isEmpty() || apellidos.isEmpty() || email.isInvalid()) {
+            if (nombre.isEmpty() || apellidos.isEmpty()
+                    || email.isInvalid()) {
                 Notification.show(
                         "Revisa los campos obligatorios y el email"
                 );

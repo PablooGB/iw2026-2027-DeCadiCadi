@@ -3,6 +3,7 @@ package es.uca.iw.decadicadi.view;
 
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -24,15 +25,36 @@ public class MainLayout extends AppLayout {
 
         DrawerToggle toggle = new DrawerToggle();
 
+        // Botón de iniciar sesión
+        Button login = new Button(
+                "Iniciar sesión",
+                event -> getUI().ifPresent(ui -> ui.navigate("login"))
+        );
+
+        // Botón de registro
+        Button registro = new Button(
+                "Registro",
+                event -> getUI().ifPresent(ui -> ui.navigate("registro"))
+        );
+
+        HorizontalLayout accesos = new HorizontalLayout(
+                login,
+                registro
+        );
+
+        accesos.setAlignItems(HorizontalLayout.Alignment.CENTER);
+        accesos.setSpacing(true);
+
+        // Distribución de la cabecera
         HorizontalLayout header = new HorizontalLayout(
                 toggle,
-                titulo
+                titulo,
+                accesos
         );
 
         header.setWidthFull();
-        header.setAlignItems(
-                HorizontalLayout.Alignment.CENTER
-        );
+        header.setAlignItems(HorizontalLayout.Alignment.CENTER);
+        header.expand(titulo);
 
         addToNavbar(header);
 
@@ -141,17 +163,6 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem(
                 "Repertorios",
                 "repertorios"
-        ));
-
-        // Acceso
-        menu.addItem(new SideNavItem(
-                "Iniciar sesión",
-                "login"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Registro",
-                "registro"
         ));
 
         // Contenido del menú lateral

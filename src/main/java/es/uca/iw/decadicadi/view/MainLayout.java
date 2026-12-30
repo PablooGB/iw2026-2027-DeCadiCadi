@@ -37,11 +37,7 @@ public class MainLayout extends AppLayout {
                 event -> getUI().ifPresent(ui -> ui.navigate("registro"))
         );
 
-        HorizontalLayout accesos = new HorizontalLayout(
-                login,
-                registro
-        );
-
+        HorizontalLayout accesos = new HorizontalLayout(login, registro);
         accesos.setAlignItems(HorizontalLayout.Alignment.CENTER);
         accesos.setSpacing(true);
 
@@ -63,107 +59,28 @@ public class MainLayout extends AppLayout {
 
         // Navegación general
         menu.addItem(new SideNavItem("Inicio", ""));
-
-        menu.addItem(new SideNavItem(
-                "Edición en curso",
-                "edicion"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Agrupaciones",
-                "agrupaciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Ediciones",
-                "ediciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Fases",
-                "fases"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Modalidades",
-                "modalidades"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Participaciones",
-                "participaciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Archivo histórico",
-                "archivo"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Calendario",
-                "calendario"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Resultados",
-                "resultados"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Publicaciones",
-                "publicaciones-oficiales"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Sanciones",
-                "sanciones-oficiales"
-        ));
+        menu.addItem(new SideNavItem("Edición en curso", "edicion"));
+        menu.addItem(new SideNavItem("Agrupaciones", "agrupaciones"));
+        menu.addItem(new SideNavItem("Ediciones", "ediciones"));
+        menu.addItem(new SideNavItem("Fases", "fases"));
+        menu.addItem(new SideNavItem("Modalidades", "modalidades"));
+        menu.addItem(new SideNavItem("Participaciones", "participaciones"));
+        menu.addItem(new SideNavItem("Archivo histórico", "archivo"));
+        menu.addItem(new SideNavItem("Calendario", "calendario"));
+        menu.addItem(new SideNavItem("Resultados", "resultados"));
+        menu.addItem(new SideNavItem("Publicaciones", "publicaciones-oficiales"));
+        menu.addItem(new SideNavItem("Sanciones", "sanciones-oficiales"));
 
         // Gestión
-        menu.addItem(new SideNavItem(
-                "Gestión de agrupaciones",
-                "gestion-agrupaciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Gestión de personas",
-                "gestion-personas"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Usuarios",
-                "usuarios"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Entidades",
-                "entidades"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Premios",
-                "premios"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Parámetros",
-                "parametros"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Gestión de publicaciones",
-                "publicaciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Gestión de sanciones",
-                "sanciones"
-        ));
-
-        menu.addItem(new SideNavItem(
-                "Repertorios",
-                "repertorios"
-        ));
+        menu.addItem(new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones"));
+        menu.addItem(new SideNavItem("Gestión de personas", "gestion-personas"));
+        menu.addItem(new SideNavItem("Usuarios", "usuarios"));
+        menu.addItem(new SideNavItem("Entidades", "entidades"));
+        menu.addItem(new SideNavItem("Premios", "premios"));
+        menu.addItem(new SideNavItem("Parámetros", "parametros"));
+        menu.addItem(new SideNavItem("Gestión de publicaciones", "publicaciones"));
+        menu.addItem(new SideNavItem("Gestión de sanciones", "sanciones"));
+        menu.addItem(new SideNavItem("Repertorios", "repertorios"));
 
         // Contenido del menú lateral
         VerticalLayout drawerContent = new VerticalLayout();

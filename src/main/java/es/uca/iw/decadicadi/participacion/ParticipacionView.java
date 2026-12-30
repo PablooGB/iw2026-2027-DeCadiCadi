@@ -9,11 +9,12 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import jakarta.annotation.security.RolesAllowed;
 import es.uca.iw.decadicadi.view.MainLayout;
-
 import es.uca.iw.decadicadi.agrupacion.Agrupacion;
 import es.uca.iw.decadicadi.agrupacion.AgrupacionRepository;
 import es.uca.iw.decadicadi.persona.Persona;
@@ -25,6 +26,7 @@ import es.uca.iw.decadicadi.persona.PersonaRepository;
 public class ParticipacionView extends VerticalLayout {
 
     private final ParticipacionService servicio;
+
     private final PersonaRepository personas;
     private final AgrupacionRepository agrupaciones;
     private final TipoParticipacionRepository tipos;
@@ -44,6 +46,7 @@ public class ParticipacionView extends VerticalLayout {
     private final TextField instrumento = new TextField("Instrumento");
 
     private final Grid<DetalleParticipacion> grid = new Grid<>();
+    private final Grid<HistorialParticipacion> gridHistorial = new Grid<>();
 
     public ParticipacionView(
             ParticipacionService servicio,
@@ -61,6 +64,7 @@ public class ParticipacionView extends VerticalLayout {
 
         configurarSelectores();
         configurarGrid();
+        configurarGridHistorial();
 
         Button registrar = new Button("Registrar participación",
                 event -> registrar());
@@ -71,6 +75,12 @@ public class ParticipacionView extends VerticalLayout {
         Button consultar = new Button("Consultar integrantes",
                 event -> consultar());
 
+        Button baja = new Button("Dar de baja",
+                event -> darDeBaja());
+
+        Button verHistorial = new Button("Consultar historial",
+                event -> consultarHistorial());
+
         HorizontalLayout selectores =
                 new HorizontalLayout(persona, agrupacion, tipo);
 
@@ -79,15 +89,15 @@ public class ParticipacionView extends VerticalLayout {
                         portavoz, titular, canta, habla, toca, instrumento);
 
         add(
-                new com.vaadin.flow.component.html.H2(
-                        "Gestión de participaciones"),
+                new H2("Gestión de participaciones"),
                 selectores,
-                new HorizontalLayout(registrar, consultar),
-                new com.vaadin.flow.component.html.H3(
-                        "Características de participación"),
+                new HorizontalLayout(registrar, consultar, baja, verHistorial),
+                new H3("Características de participación"),
                 caracteristicas,
                 guardar,
-                grid
+                grid,
+                new H3("Historial de cambios"),
+                gridHistorial
         );
     }
 
@@ -137,18 +147,43 @@ public class ParticipacionView extends VerticalLayout {
 
         grid.asSingleSelect().addValueChangeListener(event -> {
             DetalleParticipacion d = event.getValue();
+
             if (d != null) {
+                persona.setValue(d.getParticipacion().getPersona());
+                agrupacion.setValue(d.getParticipacion().getAgrupacion());
                 tipo.setValue(d.getTipoParticipacion());
+
                 portavoz.setValue(d.isPortavoz());
                 titular.setValue(d.isTitular());
                 canta.setValue(d.isCanta());
                 habla.setValue(d.isHabla());
                 toca.setValue(d.isTocaInstrumento());
+
                 instrumento.setValue(
                         d.getInstrumento() == null
                                 ? "" : d.getInstrumento());
             }
         });
+    }
+
+    private void configurarGridHistorial() {
+        gridHistorial.addColumn(HistorialParticipacion::getAccion)
+                .setHeader("Acción");
+
+        gridHistorial.addColumn(HistorialParticipacion::getFecha)
+                .setHeader("Fecha");
+
+        gridHistorial.addColumn(h ->
+                h.getUsuario().getEmail())
+                .setHeader("Usuario responsable");
+
+        gridHistorial.addColumn(HistorialParticipacion::getDatosAnteriores)
+                .setHeader("Datos anteriores");
+
+        gridHistorial.addColumn(HistorialParticipacion::getDatosNuevos)
+                .setHeader("Datos nuevos");
+
+        gridHistorial.setSizeFull();
     }
 
     private void registrar() {
@@ -165,6 +200,8 @@ public class ParticipacionView extends VerticalLayout {
                     tipo.getValue().getId());
 
             consultar();
+            consultarHistorial();
+
             Notification.show("Participación registrada correctamente");
 
         } catch (ParticipacionException e) {
@@ -192,7 +229,30 @@ public class ParticipacionView extends VerticalLayout {
                     instrumento.getValue());
 
             consultar();
+            consultarHistorial();
+
             Notification.show("Características guardadas");
+
+        } catch (ParticipacionException e) {
+            Notification.show(e.getMessage());
+        }
+    }
+
+    private void darDeBaja() {
+        try {
+            if (persona.isEmpty() || agrupacion.isEmpty()) {
+                throw new ParticipacionException(
+                        "Selecciona una persona y agrupación");
+            }
+
+            servicio.darDeBaja(
+                    persona.getValue().getId(),
+                    agrupacion.getValue().getId());
+
+            consultar();
+            consultarHistorial();
+
+            Notification.show("Participación dada de baja");
 
         } catch (ParticipacionException e) {
             Notification.show(e.getMessage());
@@ -206,13 +266,21 @@ public class ParticipacionView extends VerticalLayout {
         }
 
         grid.setItems(
-                servicio.listarPorAgrupacion(
+                servicio.listarDetallesActivosPorAgrupacion(
                         agrupacion.getValue().getId())
-                        .stream()
-                        .flatMap(p -> servicio.listarDetalles(
-                                p.getPersona().getId(),
-                                p.getAgrupacion().getId()).stream())
-                        .toList()
+        );
+    }
+
+    private void consultarHistorial() {
+        if (persona.isEmpty() || agrupacion.isEmpty()) {
+            Notification.show("Selecciona una persona y agrupación");
+            return;
+        }
+
+        gridHistorial.setItems(
+                servicio.listarHistorial(
+                        persona.getValue().getId(),
+                        agrupacion.getValue().getId())
         );
     }
 }

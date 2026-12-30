@@ -3,7 +3,6 @@ package es.uca.iw.decadicadi.participacion;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 import java.util.Optional;
@@ -17,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import es.uca.iw.decadicadi.agrupacion.AgrupacionRepository;
 import es.uca.iw.decadicadi.persona.PersonaRepository;
+import es.uca.iw.decadicadi.usuario.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ParticipacionServiceTest {
@@ -36,6 +36,12 @@ class ParticipacionServiceTest {
     @Mock
     private AgrupacionRepository agrupaciones;
 
+    @Mock
+    private HistorialParticipacionRepository historial;
+
+    @Mock
+    private UsuarioRepository usuarios;
+
     @InjectMocks
     private ParticipacionService servicio;
 
@@ -45,8 +51,8 @@ class ParticipacionServiceTest {
     @BeforeEach
     void preparar() {
         idParticipacion = new ParticipacionId(1L, 10L);
-
         participacion = mock(Participacion.class);
+        lenient().when(participacion.isActiva()).thenReturn(true);
     }
 
     @Test
@@ -113,9 +119,6 @@ class ParticipacionServiceTest {
                 .thenReturn(Optional.of(participacion));
         when(tipos.findById(1L)).thenReturn(Optional.of(tipo));
         when(tipo.getNombre()).thenReturn("COMPONENTE");
-        when(tipos.findById(1L)).thenReturn(Optional.of(tipo));
-        when(detalles.findById(any(DetalleParticipacionId.class)))
-                .thenReturn(Optional.empty());
         when(detalles
                 .existsByParticipacion_Agrupacion_IdAndPortavozTrueAndIdNot(
                         eq(10L), any(DetalleParticipacionId.class)))

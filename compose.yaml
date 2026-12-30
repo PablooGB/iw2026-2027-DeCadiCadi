@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: decadicadi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: decadicadi
+      POSTGRES_USER: decadicadi
+      POSTGRES_PASSWORD: decadicadi
+    ports:
+      - "5432:5432"
+    volumes:
+      - decadicadi_data:/var/lib/postgresql/data
+
+volumes:
+  decadicadi_data:

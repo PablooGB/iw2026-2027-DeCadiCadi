@@ -4,6 +4,7 @@ package es.uca.iw.decadicadi.participacion;
 import es.uca.iw.decadicadi.agrupacion.Agrupacion;
 import es.uca.iw.decadicadi.persona.Persona;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -29,17 +30,25 @@ public class Participacion {
     @JoinColumn(name = "id_agrupacion", nullable = false)
     private Agrupacion agrupacion;
 
+    @Column(nullable = false)
+    private boolean activa = true;
+
     protected Participacion() {
-        // Constructor requerido por JPA
     }
 
     public Participacion(Persona persona, Agrupacion agrupacion) {
         this.persona = persona;
         this.agrupacion = agrupacion;
         this.id = new ParticipacionId(
-                persona.getId(),
-                agrupacion.getId()
-        );
+                persona.getId(), agrupacion.getId());
+    }
+
+    public void darDeBaja() {
+        this.activa = false;
+    }
+
+    public void reactivar() {
+        this.activa = true;
     }
 
     public ParticipacionId getId() {
@@ -52,5 +61,9 @@ public class Participacion {
 
     public Agrupacion getAgrupacion() {
         return agrupacion;
+    }
+
+    public boolean isActiva() {
+        return activa;
     }
 }

@@ -74,6 +74,7 @@ public class MainLayout extends AppLayout {
         // Gestión
         menu.addItem(new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones"));
         menu.addItem(new SideNavItem("Gestión de personas", "gestion-personas"));
+        menu.addItem(new SideNavItem("Jurado", "jurado"));
         menu.addItem(new SideNavItem("Usuarios", "usuarios"));
         menu.addItem(new SideNavItem("Entidades", "entidades"));
         menu.addItem(new SideNavItem("Premios", "premios"));

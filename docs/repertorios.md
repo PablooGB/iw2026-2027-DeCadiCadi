@@ -7,4 +7,5 @@ El administrador los gestiona en `/repertorios`.
 - Cada composición pertenece a un repertorio y tiene nombre y tipo.
 - La primera versión se crea junto con la composición. Las versiones no se modifican ni se borran.
 - Cada versión guarda letra, contenido, fecha, usuario y motivo del cambio.
-- Pendiente: consulta pública de letras y relación con las actuaciones (`COMPOSICION_ACTUACION`).
+- Cualquiera consulta las letras en `/letras`: solo las de ediciones finalizadas y solo su última versión.
+- Pendiente: relación con las actuaciones (`COMPOSICION_ACTUACION`).

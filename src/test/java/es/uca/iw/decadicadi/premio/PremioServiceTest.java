@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +54,16 @@ class PremioServiceTest {
         assertThat(servicio.listar(ganadora))
                 .extracting(p -> p.getEntidad().getNombre())
                 .containsExactly("Peña");
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMINISTRADOR")
+    void cualquieraConsultaLosPremios() {
+        ediciones.crear(2027, "COAC 2027", EstadoEdicion.FINALIZADA);
+        premiar(crearAgrupacion("Los Ejemplares"), null, null);
+        SecurityContextHolder.clearContext();
+
+        assertThat(servicio.listarPublicos()).hasSize(1);
     }
 
     @Test

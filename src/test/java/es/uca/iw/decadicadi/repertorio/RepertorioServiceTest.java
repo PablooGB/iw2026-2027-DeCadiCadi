@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +42,22 @@ class RepertorioServiceTest {
 
         assertThat(servicio.obtener(agrupacion).getId()).isEqualTo(primero);
         assertThat(servicio.listarComposiciones(agrupacion)).isEmpty();
+    }
+
+    @Test
+    @WithMockUser(username = "admin@example.com", roles = "ADMINISTRADOR")
+    void soloPublicaLaUltimaLetraDeEdicionesFinalizadas() {
+        Long agrupacion = prepararAgrupacion();
+        Long id = servicio.crear(agrupacion, "Primer cuplé", TipoComposicion.CUPLE,
+                "Letra inicial", null).getId();
+        servicio.nuevaVersion(id, "Letra corregida", null, "Errata");
+        assertThat(servicio.listarLetrasPublicas()).isEmpty();
+
+        ediciones.actualizar(2027, "COAC 2027", EstadoEdicion.FINALIZADA);
+        SecurityContextHolder.clearContext();
+
+        assertThat(servicio.listarLetrasPublicas())
+                .extracting(LetraPublica::letra).containsExactly("Letra corregida");
     }
 
     @Test

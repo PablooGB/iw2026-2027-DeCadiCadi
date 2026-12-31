@@ -45,6 +45,10 @@ public class Composicion {
         this.tipo = tipo;
     }
 
+    public Repertorio getRepertorio() {
+        return repertorio;
+    }
+
     public Long getId() {
         return id;
     }

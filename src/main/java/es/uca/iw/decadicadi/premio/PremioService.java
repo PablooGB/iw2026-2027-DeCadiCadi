@@ -37,6 +37,12 @@ public class PremioService {
                 : premios.findByAgrupacionIdOrderByFechaConcesionDesc(agrupacionId);
     }
 
+    // Consulta pública: se puede ver sin iniciar sesión
+    @PreAuthorize("permitAll()")
+    public List<Premio> listarPublicos() {
+        return premios.findAllByOrderByFechaConcesionDesc();
+    }
+
     public List<Agrupacion> listarAgrupaciones() {
         return agrupaciones.findAll();
     }

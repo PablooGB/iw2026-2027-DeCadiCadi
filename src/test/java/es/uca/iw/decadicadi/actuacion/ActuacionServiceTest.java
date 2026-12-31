@@ -64,6 +64,12 @@ class ActuacionServiceTest {
         servicio.modificar(actuacion, 1, null, null, EstadoActuacion.REALIZADA);
 
         assertThat(servicio.interpretaciones(actuacion)).hasSize(1);
+        assertThatThrownBy(() -> servicio.retirar(actuacion, composicion))
+                .isInstanceOf(ActuacionException.class);
+
+        servicio.modificar(actuacion, 1, null, null, EstadoActuacion.PROGRAMADA);
+        servicio.retirar(actuacion, composicion);
+        assertThat(servicio.interpretaciones(actuacion)).isEmpty();
     }
 
     @Test

@@ -6,4 +6,4 @@ El administrador las gestiona en `/actuaciones`.
 - El orden no se repite en la sesión.
 - Cada composición interpretada guarda su versión, orden y observaciones.
 - Una actuación no puede marcarse como realizada sin composiciones.
-- Pendiente: retirar una composición registrada por error.
+- Se puede retirar una composición, salvo la única de una actuación realizada.

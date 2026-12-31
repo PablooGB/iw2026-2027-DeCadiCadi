@@ -124,6 +124,22 @@ public class ActuacionService {
         interpretaciones.save(interpretacion);
     }
 
+    // Una actuación realizada no puede quedarse sin composiciones
+    @Transactional
+    public void retirar(Long actuacionId, Long composicionId) {
+        Actuacion actuacion = buscar(actuacionId);
+        InterpretacionId id = new InterpretacionId(actuacionId, composicionId);
+        if (!interpretaciones.existsById(id)) {
+            throw new ActuacionException("La composición no está en esa actuación");
+        }
+        if (actuacion.getEstado() == EstadoActuacion.REALIZADA
+                && interpretaciones(actuacionId).size() == 1) {
+            throw new ActuacionException(
+                    "Es la única composición de una actuación ya realizada");
+        }
+        interpretaciones.deleteById(id);
+    }
+
     private Actuacion buscar(Long id) {
         return actuaciones.findById(id)
                 .orElseThrow(() -> new ActuacionException("La actuación no existe"));

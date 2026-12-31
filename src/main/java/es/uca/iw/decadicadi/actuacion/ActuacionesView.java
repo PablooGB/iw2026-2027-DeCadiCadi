@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
@@ -114,6 +115,24 @@ public class ActuacionesView extends VerticalLayout {
         lista.addColumn(i -> i.getComposicion().getNombre()).setHeader("Composición");
         lista.addColumn(i -> i.getVersion().getNumero()).setHeader("Versión");
         lista.addColumn(Interpretacion::getObservaciones).setHeader("Observaciones");
+        lista.addComponentColumn(i -> new Button("Retirar", e -> {
+            ConfirmDialog confirmacion = new ConfirmDialog();
+            confirmacion.setHeader("Retirar composición");
+            confirmacion.setText("Se quitará «" + i.getComposicion().getNombre()
+                    + "» de esta actuación.");
+            confirmacion.setCancelable(true);
+            confirmacion.setCancelText("Cancelar");
+            confirmacion.setConfirmText("Retirar");
+            confirmacion.addConfirmListener(ok -> {
+                try {
+                    servicio.retirar(actuacion.getId(), i.getComposicion().getId());
+                    lista.setItems(servicio.interpretaciones(actuacion.getId()));
+                } catch (ActuacionException ex) {
+                    Notification.show(ex.getMessage());
+                }
+            });
+            confirmacion.open();
+        }));
         lista.setAllRowsVisible(true);
         lista.setItems(servicio.interpretaciones(actuacion.getId()));
 

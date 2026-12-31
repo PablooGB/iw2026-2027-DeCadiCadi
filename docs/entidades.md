@@ -7,4 +7,4 @@ El administrador las gestiona en `/entidades`.
 - Hay una autorización por pareja usuario-entidad; los cambios actualizan su estado y fechas.
 - Estados de la autorización: activa y revocada (pendientes de acordar en equipo).
 - `EntidadService.puedoGestionar` indica si el representante actual tiene una autorización vigente.
-- Pendiente: que las inscripciones usen las entidades.
+- Las inscripciones se gestionan por entidad (ver `inscripciones.md`).

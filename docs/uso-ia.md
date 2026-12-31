@@ -56,6 +56,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Generar las reclamaciones y su historial (issue 45) y sus pruebas (pendiente de revisar y probar).
 * Generar las consultas públicas de premios y letras (issues 47 y 40) y sus pruebas (pendiente de revisar y probar).
 * Conectar el catálogo público de agrupaciones con la base de datos, añadir pruebas de su filtrado y documentar cómo ejecutar las pruebas (issue 23; pendiente de revisar y probar).
+* Generar las inscripciones por entidad y su historial (issue 48), sus pruebas y docs/inscripciones.md (pendiente de revisar y probar).
 
 Verificación: las 5 pruebas del proyecto pasan y se ha comprobado el inicio de sesión en el navegador.
 

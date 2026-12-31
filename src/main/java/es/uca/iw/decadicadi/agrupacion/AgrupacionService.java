@@ -36,7 +36,7 @@ public class AgrupacionService {
     // Consulta pública: se puede ver sin iniciar sesión
     @PreAuthorize("permitAll()")
     public List<Agrupacion> catalogo() {
-        return agrupaciones.findAll();
+        return agrupaciones.findPublicas();
     }
 
     // Un filtro vacío (nombre) o nulo (modalidad, año) no descarta nada

@@ -9,4 +9,6 @@ public interface MiembroJuradoRepository extends JpaRepository<MiembroJurado, Lo
     List<MiembroJurado> findByJuradoIdOrderByCargoAsc(Long juradoId);
 
     boolean existsByJuradoIdAndPersonaId(Long juradoId, Long personaId);
+
+    List<MiembroJurado> findByPersonaEmailIgnoreCase(String email);
 }

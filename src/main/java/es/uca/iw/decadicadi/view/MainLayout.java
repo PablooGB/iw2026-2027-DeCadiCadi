@@ -1,6 +1,9 @@
 
 package es.uca.iw.decadicadi.view;
 
+import org.springframework.security.core.userdetails.UserDetails;
+
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
@@ -15,7 +18,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 @AnonymousAllowed
 public class MainLayout extends AppLayout {
 
-    public MainLayout() {
+    public MainLayout(AuthenticationContext autenticacion) {
 
         // Cabecera
         H1 titulo = new H1("DeCadiCadi");
@@ -38,6 +41,12 @@ public class MainLayout extends AppLayout {
         );
 
         HorizontalLayout accesos = new HorizontalLayout(login, registro);
+        // Con la sesión iniciada se muestra quién eres y cómo salir
+        autenticacion.getAuthenticatedUser(UserDetails.class).ifPresent(usuario -> {
+            accesos.removeAll();
+            accesos.add(new Span(usuario.getUsername()),
+                    new Button("Cerrar sesión", event -> autenticacion.logout()));
+        });
         accesos.setAlignItems(HorizontalLayout.Alignment.CENTER);
         accesos.setSpacing(true);
 
@@ -76,6 +85,9 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Gestión de personas", "gestion-personas"));
         menu.addItem(new SideNavItem("Jurado", "jurado"));
         menu.addItem(new SideNavItem("Actuaciones", "actuaciones"));
+        menu.addItem(new SideNavItem("Criterios de puntuación", "criterios"));
+        menu.addItem(new SideNavItem("Puntuaciones", "puntuaciones"));
+        menu.addItem(new SideNavItem("Puntuar", "puntuar"));
         menu.addItem(new SideNavItem("Usuarios", "usuarios"));
         menu.addItem(new SideNavItem("Entidades", "entidades"));
         menu.addItem(new SideNavItem("Premios", "premios"));

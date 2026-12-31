@@ -45,6 +45,10 @@ public class Jurado {
         this.estado = estado;
     }
 
+    public Edicion getEdicion() {
+        return edicion;
+    }
+
     public Long getId() {
         return id;
     }

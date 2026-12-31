@@ -79,6 +79,8 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Resultados", "resultados"));
         menu.addItem(new SideNavItem("Publicaciones", "publicaciones-oficiales"));
         menu.addItem(new SideNavItem("Sanciones", "sanciones-oficiales"));
+        menu.addItem(new SideNavItem("Palmarés", "premios-oficiales"));
+        menu.addItem(new SideNavItem("Letras", "letras"));
 
         // Gestión
         menu.addItem(new SideNavItem("Gestión de agrupaciones", "gestion-agrupaciones"));

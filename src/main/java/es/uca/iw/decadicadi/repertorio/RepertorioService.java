@@ -2,6 +2,7 @@ package es.uca.iw.decadicadi.repertorio;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.uca.iw.decadicadi.agrupacion.Agrupacion;
 import es.uca.iw.decadicadi.agrupacion.AgrupacionRepository;
+import es.uca.iw.decadicadi.edicion.EstadoEdicion;
 import es.uca.iw.decadicadi.usuario.Usuario;
 import es.uca.iw.decadicadi.usuario.UsuarioRepository;
 
@@ -52,6 +54,22 @@ public class RepertorioService {
 
     public List<VersionComposicion> listarVersiones(Long composicionId) {
         return versiones.findByComposicionIdOrderByNumeroDesc(composicionId);
+    }
+
+    // Solo ediciones finalizadas y la última versión de cada letra
+    @PreAuthorize("permitAll()")
+    public List<LetraPublica> listarLetrasPublicas() {
+        return composiciones.findPorEstadoDeEdicion(EstadoEdicion.FINALIZADA).stream()
+                .flatMap(c -> letraPublica(c).stream())
+                .toList();
+    }
+
+    private Optional<LetraPublica> letraPublica(Composicion c) {
+        Agrupacion agrupacion = c.getRepertorio().getAgrupacion();
+        return versiones.findFirstByComposicionIdOrderByNumeroDesc(c.getId())
+                .filter(v -> v.getLetra() != null)
+                .map(v -> new LetraPublica(agrupacion.getEdicion().getAnio(),
+                        agrupacion.getNombre(), c.getNombre(), c.getTipo(), v.getLetra()));
     }
 
     // Crea la composición y su primera versión en la misma transacción

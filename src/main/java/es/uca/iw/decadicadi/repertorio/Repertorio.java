@@ -32,6 +32,10 @@ public class Repertorio {
         this.agrupacion = agrupacion;
     }
 
+    public Agrupacion getAgrupacion() {
+        return agrupacion;
+    }
+
     public Long getId() {
         return id;
     }

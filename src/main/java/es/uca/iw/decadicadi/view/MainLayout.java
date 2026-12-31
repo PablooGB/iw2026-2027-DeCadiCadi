@@ -96,6 +96,7 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Gestión de publicaciones", "publicaciones"));
         menu.addItem(new SideNavItem("Gestión de sanciones", "sanciones"));
         menu.addItem(new SideNavItem("Repertorios", "repertorios"));
+        menu.addItem(new SideNavItem("Reclamaciones", "reclamaciones"));
 
         // Contenido del menú lateral
         VerticalLayout drawerContent = new VerticalLayout();

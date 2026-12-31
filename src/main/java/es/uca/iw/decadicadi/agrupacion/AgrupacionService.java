@@ -2,6 +2,7 @@
 package es.uca.iw.decadicadi.agrupacion;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +31,23 @@ public class AgrupacionService {
             throw new AgrupacionException("Selecciona una edición");
         }
         return agrupaciones.findByEdicionAnioOrderByNombreAsc(anio);
+    }
+
+    // Consulta pública: se puede ver sin iniciar sesión
+    @PreAuthorize("permitAll()")
+    public List<Agrupacion> catalogo() {
+        return agrupaciones.findAll();
+    }
+
+    // Un filtro vacío (nombre) o nulo (modalidad, año) no descarta nada
+    public static List<Agrupacion> filtrar(List<Agrupacion> todas, String nombre,
+            Modalidad modalidad, Integer anio) {
+        String texto = nombre == null ? "" : nombre.strip().toLowerCase(Locale.ROOT);
+        return todas.stream()
+                .filter(a -> a.getNombre().toLowerCase(Locale.ROOT).contains(texto))
+                .filter(a -> modalidad == null || a.getModalidad() == modalidad)
+                .filter(a -> anio == null || anio.equals(a.getEdicion().getAnio()))
+                .toList();
     }
 
     // id == null significa alta

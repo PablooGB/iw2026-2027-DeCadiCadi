@@ -43,6 +43,15 @@ Los siguientes documentos se incorporarán a medida que avance el desarrollo:
 
 También se puede consultar [`AGENTS.md`](AGENTS.md) para conocer las convenciones de desarrollo y las pautas de uso responsable de herramientas de inteligencia artificial.
 
+## Pruebas
+
+Se ejecutan desde la carpeta del proyecto, con Java 21. Usan una base de datos en memoria, así que no necesitan Docker.
+
+```
+./mvnw test        # Linux, macOS o Git Bash
+.\mvnw.cmd test    # PowerShell
+```
+
 ## Gestión del proyecto
 
 El equipo trabajará con Scrum, organizando el desarrollo en sprints de entre dos y tres semanas. Se utilizarán las Issues de GitHub para gestionar tareas, historias de usuario e incidencias, y las Pull Requests para revisar los cambios antes de integrarlos en la rama principal.

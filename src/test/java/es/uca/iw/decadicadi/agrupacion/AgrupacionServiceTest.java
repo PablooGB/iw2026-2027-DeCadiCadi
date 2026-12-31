@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,26 @@ class AgrupacionServiceTest {
 
         assertThat(servicio.listar(2027).get(0).getModalidad())
                 .isEqualTo(Modalidad.COMPARSA);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMINISTRADOR")
+    void cualquieraConsultaYFiltraElCatalogo() {
+        ediciones.crear(2026, "COAC 2026", EstadoEdicion.FINALIZADA);
+        ediciones.crear(2027, "COAC 2027", EstadoEdicion.EN_CURSO);
+        servicio.guardar(null, 2026, "La marea", Modalidad.COMPARSA);
+        servicio.guardar(null, 2027, "La salinera", Modalidad.COMPARSA);
+        servicio.guardar(null, 2027, "Los faroleros", Modalidad.CHIRIGOTA);
+        SecurityContextHolder.clearContext();
+
+        var todas = servicio.catalogo();
+
+        assertThat(AgrupacionService.filtrar(todas, "", null, null)).hasSize(3);
+        assertThat(AgrupacionService.filtrar(todas, " MAR ", null, null))
+                .extracting(Agrupacion::getNombre).containsExactly("La marea");
+        assertThat(AgrupacionService.filtrar(todas, "", Modalidad.COMPARSA, 2027))
+                .extracting(Agrupacion::getNombre).containsExactly("La salinera");
+        assertThat(AgrupacionService.filtrar(todas, "nada", null, null)).isEmpty();
     }
 
     @Test

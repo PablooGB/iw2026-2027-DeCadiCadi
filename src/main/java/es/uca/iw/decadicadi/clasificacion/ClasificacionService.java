@@ -21,6 +21,9 @@ import es.uca.iw.decadicadi.agrupacion.Agrupacion;
 import es.uca.iw.decadicadi.fase.Fase;
 import es.uca.iw.decadicadi.fase.FaseRepository;
 import es.uca.iw.decadicadi.fase.SesionRepository;
+import es.uca.iw.decadicadi.jurado.Cargo;
+import es.uca.iw.decadicadi.jurado.JuradoRepository;
+import es.uca.iw.decadicadi.jurado.MiembroJuradoRepository;
 import es.uca.iw.decadicadi.puntuacion.DetallePuntuacion;
 import es.uca.iw.decadicadi.puntuacion.DetalleRepository;
 import es.uca.iw.decadicadi.puntuacion.EstadoPuntuacion;
@@ -42,11 +45,14 @@ public class ClasificacionService {
     private final PuntuacionRepository puntuaciones;
     private final DetalleRepository detalles;
     private final SancionRepository sanciones;
+    private final JuradoRepository jurados;
+    private final MiembroJuradoRepository miembros;
 
     public ClasificacionService(ClasificacionRepository clasificaciones,
             ParametroRepository parametros, FaseRepository fases, SesionRepository sesiones,
             ActuacionRepository actuaciones, PuntuacionRepository puntuaciones,
-            DetalleRepository detalles, SancionRepository sanciones) {
+            DetalleRepository detalles, SancionRepository sanciones,
+            JuradoRepository jurados, MiembroJuradoRepository miembros) {
         this.clasificaciones = clasificaciones;
         this.parametros = parametros;
         this.fases = fases;
@@ -55,6 +61,8 @@ public class ClasificacionService {
         this.puntuaciones = puntuaciones;
         this.detalles = detalles;
         this.sanciones = sanciones;
+        this.jurados = jurados;
+        this.miembros = miembros;
     }
 
     // Puntos y desglose de una agrupación antes de ordenar
@@ -111,7 +119,8 @@ public class ClasificacionService {
                 .findByActuacionIdOrderById(actuacion.getId()).stream()
                 .filter(p -> p.getEstado() != EstadoPuntuacion.BORRADOR)
                 .toList();
-        if (validas.isEmpty()) {
+        // Un suplente puede cubrir a un titular: se exigen tantas como titulares
+        if (validas.isEmpty() || validas.size() < titulares(actuacion)) {
             throw new ClasificacionException("Faltan puntuaciones enviadas de " + nombre);
         }
         Resultado r = resultados.computeIfAbsent(actuacion.getAgrupacion().getId(),
@@ -132,6 +141,18 @@ public class ClasificacionService {
         r.total = r.total.add(total);
         r.detalle.append("Vocales: ").append(porVocal)
                 .append(" → ").append(total).append(". ");
+    }
+
+    // Vocales titulares del jurado en activo el día de la actuación
+    private long titulares(Actuacion actuacion) {
+        LocalDate dia = actuacion.getSesion().getFecha();
+        Integer anio = actuacion.getSesion().getFase().getEdicion().getAnio();
+        return jurados.findByEdicionAnio(anio).stream()
+                .flatMap(j -> miembros.findByJuradoIdOrderByCargoAsc(j.getId()).stream())
+                .filter(m -> m.getCargo() == Cargo.VOCAL_TITULAR)
+                .filter(m -> !dia.isBefore(m.getFechaInicio())
+                        && (m.getFechaFin() == null || !dia.isAfter(m.getFechaFin())))
+                .count();
     }
 
     // Suma las notas de los vocales; si se pide y hay tres o más, sin la mayor y la menor

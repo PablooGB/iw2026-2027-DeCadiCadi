@@ -88,6 +88,7 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Jurado", "jurado"));
         menu.addItem(new SideNavItem("Actuaciones", "actuaciones"));
         menu.addItem(new SideNavItem("Sorteos", "sorteos"));
+        menu.addItem(new SideNavItem("Clasificaciones", "clasificaciones"));
         menu.addItem(new SideNavItem("Criterios de puntuación", "criterios"));
         menu.addItem(new SideNavItem("Puntuaciones", "puntuaciones"));
         menu.addItem(new SideNavItem("Puntuar", "puntuar"));

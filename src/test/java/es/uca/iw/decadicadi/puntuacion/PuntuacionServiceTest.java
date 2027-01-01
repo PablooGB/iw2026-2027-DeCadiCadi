@@ -43,8 +43,10 @@ class PuntuacionServiceTest {
     @Autowired FaseService fases;
     @Autowired AgrupacionRepository agrupaciones;
     @Autowired ActuacionService actuaciones;
+    @Autowired es.uca.iw.decadicadi.actuacion.ActuacionRepository actuacionRepository;
     @Autowired JuradoService jurados;
     @Autowired PersonaService personas;
+    @Autowired es.uca.iw.decadicadi.clasificacion.ClasificacionService clasificaciones;
 
     private Long actuacion;
     private Long criterio;
@@ -91,6 +93,26 @@ class PuntuacionServiceTest {
 
         assertThat(servicio.historial(id)).singleElement()
                 .satisfies(c -> assertThat(c.getNotaAnterior()).isEqualByComparingTo("7"));
+    }
+
+    @Test
+    void laClasificacionSumaLasNotasEnviadas() {
+        preparar(Cargo.VOCAL_TITULAR);
+        entrar("vocal@example.com", "JURADO");
+        servicio.puntuar(actuacion, Map.of(criterio, BigDecimal.valueOf(7)), true);
+        entrar("admin@example.com", "ADMINISTRADOR");
+        var registrada = actuacionRepository.findById(actuacion).orElseThrow();
+        Long fase = registrada.getSesion().getFase().getId();
+        org.springframework.test.util.ReflectionTestUtils.setField(registrada, "estado",
+                es.uca.iw.decadicadi.actuacion.EstadoActuacion.REALIZADA);
+
+        clasificaciones.calcular(fase);
+        clasificaciones.calcular(fase);
+
+        assertThat(clasificaciones.listar(fase)).singleElement().satisfies(c -> {
+            assertThat(c.getPosicion()).isEqualTo(1);
+            assertThat(c.getAcumulada()).isEqualByComparingTo("7");
+        });
     }
 
     @Test

@@ -136,7 +136,7 @@ class ParticipacionServiceTest {
                 .findByPersona_IdOrderByAgrupacion_NombreAsc(1L))
                 .thenReturn(java.util.List.of(participacion));
 
-        org.junit.jupiter.api.Assertions.assertThat(
+        org.assertj.core.api.Assertions.assertThat(
                 servicio.listarPorPersona(1L))
                 .containsExactly(participacion);
     }

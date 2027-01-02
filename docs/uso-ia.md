@@ -50,6 +50,7 @@ Claude se ha utilizado como asistente de programación en el inicio y cierre de 
 * Generar el calendario público (issue 38) y la retirada de composiciones (issue 39).
 * Generar las puntuaciones (issue 42), sus pruebas y el cierre de sesión en la cabecera.
 * Generar los sorteos y cabezas de serie (issue 44) y sus pruebas.
+* Generar las clasificaciones (issue 43) y sus pruebas.
 * Generar la gestión de publicaciones oficiales (issue 46), sus pruebas y docs/publicaciones.md (probado; pendiente de revisión por el equipo).
 * Generar la gestión de sanciones (issue 45), sus pruebas y docs/sanciones.md (probado; pendiente de revisión por el equipo).
 * Generar los repertorios y composiciones con sus versiones (issue 40), sus pruebas y docs/repertorios.md (pendiente de revisar y probar).

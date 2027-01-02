@@ -1,3 +1,4 @@
+
 package es.uca.iw.decadicadi.edicion;
 
 import java.util.List;
@@ -8,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class EdicionService {
 
     private final EdicionRepository ediciones;
@@ -17,10 +17,12 @@ public class EdicionService {
         this.ediciones = ediciones;
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Edicion> listar() {
         return ediciones.findAllByOrderByAnioDesc();
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Edicion crear(Integer anio, String denominacion, EstadoEdicion estado) {
         if (anio == null || anio < 1800 || anio > 2100) {
@@ -33,6 +35,7 @@ public class EdicionService {
     }
 
     // El año no se puede cambiar: es el identificador
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void actualizar(Integer anio, String denominacion, EstadoEdicion estado) {
         Edicion edicion = ediciones.findById(anio)

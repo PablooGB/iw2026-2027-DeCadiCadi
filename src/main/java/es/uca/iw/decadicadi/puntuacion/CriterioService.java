@@ -27,11 +27,13 @@ public class CriterioService {
         this.ediciones = ediciones;
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<CriterioPuntuacion> listar(Integer anio, Modalidad modalidad) {
         return criterios.findByEdicionAnioAndModalidadOrderByOrdenAsc(anio, modalidad);
     }
 
     // id == null significa alta
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public CriterioPuntuacion guardar(Long id, Integer anio, Modalidad modalidad,
             String nombre, String aspecto, String descripcion, BigDecimal maxima,

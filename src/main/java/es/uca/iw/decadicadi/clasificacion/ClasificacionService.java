@@ -34,7 +34,6 @@ import es.uca.iw.decadicadi.sancion.SancionRepository;
 
 @Service
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class ClasificacionService {
 
     private final ClasificacionRepository clasificaciones;
@@ -74,6 +73,7 @@ public class ClasificacionService {
         private final StringBuilder detalle = new StringBuilder();
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Clasificacion> listar(Long faseId) {
         return clasificaciones.findByFaseIdOrderByPosicionAsc(faseId).stream()
                 .sorted(Comparator
@@ -82,6 +82,7 @@ public class ClasificacionService {
                 .toList();
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void calcular(Long faseId) {
         Fase fase = fases.findById(faseId)

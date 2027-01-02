@@ -1,3 +1,4 @@
+
 package es.uca.iw.decadicadi.fase;
 
 import java.time.LocalDate;
@@ -14,7 +15,6 @@ import es.uca.iw.decadicadi.edicion.EdicionRepository;
 
 @Service
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class FaseService {
 
     private final FaseRepository fases;
@@ -28,15 +28,19 @@ public class FaseService {
         this.ediciones = ediciones;
     }
 
+    // Consultas: administrador y jurado
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Fase> listarFases(Integer anio) {
         return fases.findByEdicionAnioOrderByOrdenAsc(anio);
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Sesion> listarSesiones(Long faseId) {
         return sesiones.findByFaseIdOrderByFechaAscHoraInicioAsc(faseId);
     }
 
-    // id == null significa alta
+    // Gestión: solo administrador
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Fase guardarFase(Long id, Integer anio, String nombre, Integer orden,
             LocalDate inicio, LocalDate fin) {
@@ -62,6 +66,7 @@ public class FaseService {
         return fases.save(fase);
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Sesion guardarSesion(Long id, Long faseId, String nombre, LocalDate fecha,
             LocalTime inicio, LocalTime fin, String lugar) {

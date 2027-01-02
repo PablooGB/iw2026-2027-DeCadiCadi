@@ -1,3 +1,4 @@
+
 package es.uca.iw.decadicadi.repertorio;
 
 import java.util.List;
@@ -17,7 +18,6 @@ import es.uca.iw.decadicadi.usuario.UsuarioRepository;
 
 @Service
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class RepertorioService {
 
     private static final int MAXIMO_TEXTO = 15_000;
@@ -38,7 +38,8 @@ public class RepertorioService {
         this.usuarios = usuarios;
     }
 
-    // El repertorio se crea la primera vez que se pide
+    // Solo administrador
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Repertorio obtener(Long agrupacionId) {
         return repertorios.findByAgrupacionId(agrupacionId).orElseGet(() -> {
@@ -48,10 +49,13 @@ public class RepertorioService {
         });
     }
 
+    // Consultas: administrador y jurado
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Composicion> listarComposiciones(Long agrupacionId) {
         return composiciones.findByRepertorioAgrupacionIdOrderById(agrupacionId);
     }
 
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<VersionComposicion> listarVersiones(Long composicionId) {
         return versiones.findByComposicionIdOrderByNumeroDesc(composicionId);
     }
@@ -72,7 +76,8 @@ public class RepertorioService {
                         agrupacion.getNombre(), c.getNombre(), c.getTipo(), v.getLetra()));
     }
 
-    // Crea la composición y su primera versión en la misma transacción
+    // Solo administrador
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Composicion crear(Long agrupacionId, String nombre, TipoComposicion tipo,
             String letra, String contenido) {
@@ -86,12 +91,14 @@ public class RepertorioService {
         return composicion;
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void modificar(Long composicionId, String nombre, TipoComposicion tipo) {
         String limpio = validarDatos(nombre, tipo);
         buscar(composicionId).cambiarDatos(limpio, tipo);
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public VersionComposicion nuevaVersion(Long composicionId, String letra, String contenido,
             String motivo) {

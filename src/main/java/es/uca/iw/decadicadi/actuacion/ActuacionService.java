@@ -1,3 +1,4 @@
+
 package es.uca.iw.decadicadi.actuacion;
 
 import java.time.LocalTime;
@@ -19,7 +20,6 @@ import es.uca.iw.decadicadi.repertorio.VersionComposicionRepository;
 
 @Service
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('ADMINISTRADOR')")
 public class ActuacionService {
 
     private final ActuacionRepository actuaciones;
@@ -41,18 +41,24 @@ public class ActuacionService {
         this.versiones = versiones;
     }
 
+    // Consultas: administrador y jurado
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Actuacion> listar(Long sesionId) {
         return actuaciones.findBySesionIdOrderByOrdenAsc(sesionId);
     }
 
-    public List<Agrupacion> agrupacionesDe(Integer anio) {
-        return agrupaciones.findByEdicionAnioOrderByNombreAsc(anio);
-    }
-
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'JURADO')")
     public List<Interpretacion> interpretaciones(Long actuacionId) {
         return interpretaciones.findByActuacionIdOrderByOrdenAsc(actuacionId);
     }
 
+    // Gestión: solo administrador
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public List<Agrupacion> agrupacionesDe(Integer anio) {
+        return agrupaciones.findByEdicionAnioOrderByNombreAsc(anio);
+    }
+
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public Actuacion registrar(Long sesionId, Long agrupacionId, Integer orden,
             LocalTime prevista) {
@@ -77,6 +83,7 @@ public class ActuacionService {
         return actuaciones.save(actuacion);
     }
 
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void modificar(Long id, Integer orden, LocalTime prevista, LocalTime real,
             EstadoActuacion estado) {
@@ -91,7 +98,7 @@ public class ActuacionService {
         actuacion.cambiarDatos(orden, prevista, real, estado);
     }
 
-    // Añade la composición o, si ya estaba, cambia su versión, orden y observaciones
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void interpretar(Long actuacionId, Long composicionId, Long versionId,
             Integer orden, String observaciones) {
@@ -124,7 +131,7 @@ public class ActuacionService {
         interpretaciones.save(interpretacion);
     }
 
-    // Una actuación realizada no puede quedarse sin composiciones
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional
     public void retirar(Long actuacionId, Long composicionId) {
         Actuacion actuacion = buscar(actuacionId);

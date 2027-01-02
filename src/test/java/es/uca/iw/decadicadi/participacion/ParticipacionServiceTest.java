@@ -129,4 +129,27 @@ class ParticipacionServiceTest {
                         1L, 10L, 1L,
                         true, false, false, false, false, null));
     }
+    @Test
+    void listaParticipacionesDeUnaPersona() {
+        when(personas.existsById(1L)).thenReturn(true);
+        when(participaciones
+                .findByPersona_IdOrderByAgrupacion_NombreAsc(1L))
+                .thenReturn(java.util.List.of(participacion));
+
+        org.junit.jupiter.api.Assertions.assertThat(
+                servicio.listarPorPersona(1L))
+                .containsExactly(participacion);
+    }
+
+    @Test
+    void noListaParticipacionesDeUnaPersonaInexistente() {
+        when(personas.existsById(999L)).thenReturn(false);
+
+        assertThrows(ParticipacionException.class,
+                () -> servicio.listarPorPersona(999L));
+
+        verify(participaciones, never())
+                .findByPersona_IdOrderByAgrupacion_NombreAsc(any());
+    }
+
 }

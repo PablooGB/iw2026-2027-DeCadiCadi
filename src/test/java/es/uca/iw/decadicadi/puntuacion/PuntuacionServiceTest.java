@@ -116,6 +116,23 @@ class PuntuacionServiceTest {
     }
 
     @Test
+    void noClasificaSiFaltaUnVocalTitular() {
+        preparar(Cargo.VOCAL_TITULAR);
+        Long otra = personas.guardar(null, "Luis", "García", null, "otro@example.com").getId();
+        jurados.incorporar(2027, otra, Cargo.VOCAL_TITULAR, LocalDate.of(2027, 1, 1), null);
+        entrar("vocal@example.com", "JURADO");
+        servicio.puntuar(actuacion, Map.of(criterio, BigDecimal.valueOf(7)), true);
+        entrar("admin@example.com", "ADMINISTRADOR");
+        var registrada = actuacionRepository.findById(actuacion).orElseThrow();
+        org.springframework.test.util.ReflectionTestUtils.setField(registrada, "estado",
+                es.uca.iw.decadicadi.actuacion.EstadoActuacion.REALIZADA);
+
+        assertThatThrownBy(() -> clasificaciones.calcular(
+                registrada.getSesion().getFase().getId()))
+                .hasMessageContaining("Faltan puntuaciones");
+    }
+
+    @Test
     void laPresidenciaNoPuntua() {
         preparar(Cargo.PRESIDENCIA);
         entrar("vocal@example.com", "JURADO");

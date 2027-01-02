@@ -1,4 +1,3 @@
-
 package es.uca.iw.decadicadi.persona;
 
 import com.vaadin.flow.component.button.Button;
@@ -6,6 +5,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.EmailField;
@@ -13,6 +13,8 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import es.uca.iw.decadicadi.participacion.Participacion;
+import es.uca.iw.decadicadi.participacion.ParticipacionService;
 import es.uca.iw.decadicadi.view.MainLayout;
 import jakarta.annotation.security.RolesAllowed;
 
@@ -22,10 +24,14 @@ import jakarta.annotation.security.RolesAllowed;
 public class PersonasView extends VerticalLayout {
 
     private final PersonaService servicio;
+    private final ParticipacionService participacionServicio;
     private final Grid<Persona> tabla = new Grid<>(Persona.class, false);
 
-    public PersonasView(PersonaService servicio) {
+    public PersonasView(
+            PersonaService servicio,
+            ParticipacionService participacionServicio) {
         this.servicio = servicio;
+        this.participacionServicio = participacionServicio;
 
         tabla.addColumn(Persona::getNombre)
                 .setHeader("Nombre")
@@ -46,6 +52,10 @@ public class PersonasView extends VerticalLayout {
                 .setAutoWidth(true);
 
         tabla.addComponentColumn(p ->
+                new Button("Ver agrupaciones", e -> verAgrupaciones(p)))
+                .setHeader("Participaciones");
+
+        tabla.addComponentColumn(p ->
                 new Button("Editar", e -> abrir(p)));
 
         tabla.setEmptyStateText("No hay personas registradas.");
@@ -59,6 +69,38 @@ public class PersonasView extends VerticalLayout {
         );
 
         actualizarTabla();
+    }
+
+    private void verAgrupaciones(Persona persona) {
+        try {
+            Grid<Participacion> agrupaciones = new Grid<>();
+            agrupaciones.addColumn(p -> p.getAgrupacion().getNombre())
+                    .setHeader("Agrupación")
+                    .setAutoWidth(true);
+            agrupaciones.addColumn(p -> p.getAgrupacion().getModalidad())
+                    .setHeader("Modalidad")
+                    .setAutoWidth(true);
+            agrupaciones.addColumn(p -> p.isActiva() ? "Activa" : "De baja")
+                    .setHeader("Estado")
+                    .setAutoWidth(true);
+            agrupaciones.setItems(
+                    participacionServicio.listarPorPersona(persona.getId()));
+            agrupaciones.setEmptyStateText(
+                    "Esta persona no tiene participaciones registradas.");
+            agrupaciones.setWidth("650px");
+
+            Dialog dialogo = new Dialog();
+            dialogo.setHeaderTitle(
+                    "Agrupaciones de " + persona.getNombre()
+                            + " " + persona.getApellidos());
+            dialogo.add(agrupaciones);
+            dialogo.getFooter().add(
+                    new Button("Cerrar", e -> dialogo.close()));
+            dialogo.open();
+        } catch (RuntimeException e) {
+            Notification.show("No se pudieron consultar las agrupaciones: "
+                    + e.getMessage());
+        }
     }
 
     private void abrir(Persona persona) {

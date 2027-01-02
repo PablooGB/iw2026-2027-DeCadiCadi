@@ -1,4 +1,4 @@
-﻿# Gestión de personas (issue 35)
+# Gestión de personas (issue 35)
 
 ## Funcionalidad
 
@@ -9,6 +9,7 @@ La vista está disponible en `/gestion-personas` y permite:
 - Consultar las personas registradas.
 - Crear nuevas personas.
 - Editar los datos de una persona existente.
+- Consultar las agrupaciones en las que participa cada persona, incluyendo el estado de cada participación.
 
 ## Datos de una persona
 
@@ -29,18 +30,23 @@ El email debe tener un formato válido.
 - El email no puede estar duplicado, sin distinguir mayúsculas y minúsculas.
 - Se comprueban las restricciones de longitud y el formato del email.
 
+## Consulta de agrupaciones
+
+Desde cada fila de la tabla de personas se puede abrir la opción **Ver agrupaciones**. La consulta reutiliza `ParticipacionService.listarPorPersona`, que obtiene las participaciones ordenadas por nombre de agrupación. Se muestra la agrupación, su modalidad y si la participación está activa o dada de baja. No se crea una relación duplicada entre Persona y Agrupacion: se utiliza la entidad Participacion existente.
+
 ## Acceso y permisos
 
 La ruta `/gestion-personas` está protegida mediante `@RolesAllowed("ADMINISTRADOR")`.
 
-Además, `PersonaService` aplica `@PreAuthorize("hasRole('ADMINISTRADOR')")`, por lo que las operaciones del servicio también requieren el rol de administrador.
+Además, `PersonaService` y `ParticipacionService` aplican `@PreAuthorize("hasRole('ADMINISTRADOR')")`, por lo que las operaciones utilizadas por esta vista requieren el rol de administrador.
 
 ## Implementación
 
 - `Persona`: entidad JPA que representa una persona.
 - `PersonaRepository`: acceso a datos y comprobación de duplicados.
 - `PersonaService`: lógica de negocio, validaciones y operaciones de guardado y consulta.
-- `PersonasView`: interfaz Vaadin para consultar, crear y editar personas.
+- `PersonasView`: interfaz Vaadin para consultar, crear, editar personas y consultar sus agrupaciones.
+- `ParticipacionService`: consulta de participaciones asociadas a una persona.
 - `PersonaException`: excepciones específicas de la gestión de personas.
 
 Las personas se muestran ordenadas por apellidos y nombre.
@@ -57,8 +63,8 @@ Las personas se muestran ordenadas por apellidos y nombre.
 - Búsqueda de personas inexistentes.
 - Restricción de acceso al servicio para usuarios que no sean administradores.
 
-## Pendiente
+`ParticipacionServiceTest` comprueba la consulta de participaciones por persona y el rechazo de identificadores de persona inexistentes.
 
-- La gestión de participaciones entre personas y agrupaciones corresponde al Issue #32 y no forma parte de esta implementación.
-- No se incluye todavía la consulta de las agrupaciones en las que participa una persona.
+## Estado
 
+La consulta de agrupaciones reutiliza el módulo de participaciones existente. La autoría de agrupaciones se gestiona por separado en el Issue #36.
